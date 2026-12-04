@@ -178,7 +178,7 @@ final class EditorController {
 
     /// Room for the floating glass bars above and below the pages.
     func updateCanvasInsets() {
-        let top: CGFloat = mode.tools.isEmpty ? 64 : 112
+        let top: CGFloat = 64
         pdfView?.setContentInsets(top: top, bottom: 60)
     }
 

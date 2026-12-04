@@ -76,22 +76,25 @@ struct FloatingTopBar: View {
 
     var body: some View {
         GlassGroup(spacing: 10) {
-            VStack(spacing: 8) {
-                ZStack {
-                    HStack {
-                        toolsButton
-                        Spacer()
-                        historyBar
+            // Equal-width sides keep the center bar centered and never overlapping.
+            HStack(spacing: 10) {
+                toolsButton
+                    .frame(width: 180, alignment: .leading)
+                Spacer(minLength: 0)
+                Group {
+                    switch controller.mode {
+                    case .read:
+                        modeBar
+                    case .pages:
+                        OrganizerToolbar(controller: controller)
+                    default:
+                        ModeToolbar(controller: controller)
                     }
-                    modeBar
                 }
-                if !controller.mode.tools.isEmpty {
-                    ToolPaletteBar(controller: controller)
-                        .transition(.move(edge: .top).combined(with: .opacity))
-                } else if controller.mode == .pages {
-                    OrganizerToolbar(controller: controller)
-                        .transition(.move(edge: .top).combined(with: .opacity))
-                }
+                .transition(.scale(scale: 0.96).combined(with: .opacity))
+                Spacer(minLength: 0)
+                historyBar
+                    .frame(width: 180, alignment: .trailing)
             }
         }
         .animation(.snappy(duration: 0.25), value: controller.mode)

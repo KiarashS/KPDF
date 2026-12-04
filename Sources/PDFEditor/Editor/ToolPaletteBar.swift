@@ -3,37 +3,202 @@ import PDFEditorCore
 import PDFKit
 import SwiftUI
 
-/// Tool buttons, style controls and actions for the current mode.
+/// The toolbar a mode shows in place of the mode capsule, as in UPDF:
+/// Select (with a Select/Hand menu), the mode's tools, a properties button
+/// and Close.
 @MainActor
-struct ToolPaletteBar: View {
+struct ModeToolbar: View {
     @Bindable var controller: EditorController
+    @State private var showsOptions = false
+
+    /// Edit and Redact have few tools, so they show names as UPDF does.
+    private var showsTitles: Bool { controller.mode == .edit || controller.mode == .protect }
+
+    private var tools: [Tool] {
+        controller.mode.tools.filter { $0 != .select && $0 != .hand }
+    }
 
     var body: some View {
-        // Hug the content when it fits; scroll horizontally in narrow windows.
         ViewThatFits(in: .horizontal) {
             content
             ScrollView(.horizontal, showsIndicators: false) { content }
         }
-        .glassSurface(Capsule(), interactive: true)
-        .controlSize(.small)
+        .glassSurface(RoundedRectangle(cornerRadius: 14, style: .continuous), interactive: true)
+        .onChange(of: controller.tool) { _, tool in
+            // Tools whose choices matter before the first click open their options.
+            if [.stamp, .signature, .measure].contains(tool) { showsOptions = true }
+        }
     }
 
     private var content: some View {
-        HStack(spacing: 3) {
-            ForEach(controller.mode.tools) { tool in
-                ToolButton(tool: tool, isSelected: controller.tool == tool) {
-                    controller.tool = tool
-                    if tool == .addImage { controller.pendingImage = controller.chooseImage() }
-                    if tool == .signature, controller.signatureStore.signatures.isEmpty { controller.sheet = .newSignature }
+        HStack(spacing: 4) {
+            selectGroup
+            separator
+            ForEach(tools) { tool in
+                ModeToolButton(tool: tool, showsTitle: showsTitles, isSelected: controller.tool == tool) {
+                    choose(tool)
                 }
             }
-            Divider().frame(height: 20).padding(.horizontal, 6)
-            StyleControls(controller: controller)
-            Divider().frame(height: 20).padding(.horizontal, 6)
-            ModeActions(controller: controller)
+            separator
+            Button {
+                showsOptions.toggle()
+            } label: {
+                Image(systemName: "slider.horizontal.3")
+                    .font(.system(size: 14, weight: .medium))
+                    .frame(width: 34, height: 32)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(showsOptions ? Brand.accent : Color.primary)
+            .help("Properties and actions")
+            .popover(isPresented: $showsOptions, arrowEdge: .bottom) {
+                ToolOptionsPanel(controller: controller)
+            }
+            if controller.mode == .protect {
+                separator
+                ModeActions(controller: controller)
+                    .controlSize(.small)
+            }
+            CloseModeButton(controller: controller)
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 5)
+        .padding(5)
+    }
+
+    private var separator: some View {
+        Divider().frame(height: 22).padding(.horizontal, 3)
+    }
+
+    private var selectGroup: some View {
+        let isPointer = controller.tool == .select || controller.tool == .hand
+        return HStack(spacing: 0) {
+            Button {
+                controller.tool = .select
+            } label: {
+                Image(systemName: controller.tool == .hand ? "hand.raised.fill" : "cursorarrow")
+                    .font(.system(size: 14, weight: .semibold))
+                    .frame(width: 34, height: 32)
+                    .foregroundStyle(isPointer ? Color.white : Color.primary)
+                    .background {
+                        if isPointer {
+                            RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Brand.accent.gradient)
+                        }
+                    }
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help(controller.tool == .hand ? "Hand" : "Select")
+            Menu {
+                Button("Select", systemImage: "cursorarrow") { controller.tool = .select }
+                Button("Hand", systemImage: "hand.raised") { controller.tool = .hand }
+            } label: {
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 9, weight: .bold))
+            }
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .frame(width: 18)
+        }
+    }
+
+    private func choose(_ tool: Tool) {
+        controller.tool = tool
+        if tool == .addImage { controller.pendingImage = controller.chooseImage() }
+        if tool == .signature, controller.signatureStore.signatures.isEmpty { controller.sheet = .newSignature }
+    }
+}
+
+/// A tool in the mode toolbar; selected tools are filled with the accent color.
+struct ModeToolButton: View {
+    let tool: Tool
+    let showsTitle: Bool
+    let isSelected: Bool
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: tool.systemImage)
+                    .font(.system(size: 14, weight: .medium))
+                if showsTitle {
+                    Text(tool.shortTitle).font(.system(size: 13))
+                }
+            }
+            .padding(.horizontal, showsTitle ? 10 : 0)
+            .frame(minWidth: 34, minHeight: 32)
+            .foregroundStyle(isSelected ? Color.white : Color.primary)
+            .background {
+                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    .fill(isSelected ? AnyShapeStyle(Brand.accent.gradient)
+                          : AnyShapeStyle(Color.primary.opacity(hovering ? 0.07 : 0)))
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .help(tool.title)
+        .accessibilityLabel(tool.title)
+    }
+}
+
+/// The gray Close button that leaves a mode and returns to reading.
+struct CloseModeButton: View {
+    let controller: EditorController
+
+    var body: some View {
+        Button {
+            controller.mode = .read
+        } label: {
+            Text("Close")
+                .font(.system(size: 13, weight: .medium))
+                .padding(.horizontal, 12)
+                .frame(height: 32)
+                .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.primary.opacity(0.08)))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .keyboardShortcut(.cancelAction)
+        .help("Leave \(controller.mode.title) mode (Esc)")
+    }
+}
+
+/// Options for the current tool and the mode's document actions.
+@MainActor
+struct ToolOptionsPanel: View {
+    @Bindable var controller: EditorController
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(controller.tool.title)
+                .font(.system(size: 13, weight: .semibold))
+            StyleControls(controller: controller)
+                .controlSize(.small)
+            if controller.mode != .protect {
+                Divider()
+                Text("\(controller.mode.title) actions")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                ModeActions(controller: controller)
+                    .controlSize(.small)
+            }
+        }
+        .padding(16)
+        .frame(minWidth: 280, alignment: .leading)
+    }
+}
+
+extension Tool {
+    /// Short labels for the Edit and Redact toolbars.
+    var shortTitle: String {
+        switch self {
+        case .editText: return "Edit Text"
+        case .addText: return "Text"
+        case .addImage: return "Image"
+        case .redactArea: return "Mark Area"
+        case .redactText: return "Mark Text"
+        default: return title
+        }
     }
 }
 

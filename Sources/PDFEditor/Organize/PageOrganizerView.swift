@@ -53,7 +53,7 @@ struct PageOrganizerView: View {
                     }
                 }
                 .padding(.horizontal, 24)
-                .padding(.top, 116)
+                .padding(.top, 72)
                 .padding(.bottom, 80)
             }
             .background(Brand.canvas)
@@ -203,6 +203,7 @@ struct OrganizerToolbar: View {
             Slider(value: $controller.organizerThumbnailSize, in: 90...320)
                 .frame(width: 110)
                 .help("Thumbnail size")
+            CloseModeButton(controller: controller)
         }
         .labelStyle(.iconOnly)
         .buttonStyle(.borderless)
