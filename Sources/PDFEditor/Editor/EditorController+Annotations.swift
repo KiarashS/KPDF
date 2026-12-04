@@ -293,6 +293,17 @@ extension EditorController {
             add([RedactionMark.make(bounds: sized(CGSize(width: 120, height: 24)))], to: page, actionName: "Mark for Redaction")
         default:
             guard let kind = tool.formFieldKind else { return }
+            if tool == .dateField {
+                // A text field named and prefilled as a date.
+                var number = 1
+                let names = Set(FormFields.widgets(in: document).compactMap { $0.annotation.fieldName })
+                while names.contains("Date \(number)") { number += 1 }
+                let field = FormFields.make(.textField, rect: sized(CGSize(width: 120, height: 24)), name: "Date \(number)")
+                field.widgetStringValue = Date().formatted(date: .numeric, time: .omitted)
+                field.alignment = .center
+                add([field], to: page, actionName: "Add Date Field")
+                return
+            }
             let name = FormFields.uniqueName(for: kind, in: document)
             let field = FormFields.make(kind, rect: sized(kind.defaultSize), name: name)
             add([field], to: page, actionName: "Add \(kind.title)")
@@ -501,5 +512,21 @@ extension EditorController {
     /// Marks the document edited after the user typed into a form field.
     func formFieldWasEdited() {
         registerUndo("Fill Form") { _ in }
+    }
+}
+
+extension EditorController {
+    /// Copies the selected form field to the same place on every other page.
+    /// The copies share the field name, so they show the same value.
+    func duplicateFieldAcrossPages() {
+        guard let field = selectedAnnotation, field.isSubtype(.widget), let source = field.page else { return }
+        var items: [(PDFPage, PDFAnnotation)] = []
+        for page in document.pages where page !== source {
+            guard let copy = field.copy() as? PDFAnnotation else { continue }
+            copy.bounds = field.bounds
+            items.append((page, copy))
+        }
+        guard !items.isEmpty else { return }
+        addGrouped(items, actionName: "Duplicate Field Across Pages")
     }
 }

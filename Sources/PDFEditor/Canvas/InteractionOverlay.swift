@@ -43,6 +43,7 @@ final class InteractionOverlay: NSView {
 
     override func draw(_ dirtyRect: NSRect) {
         guard let pdfView, let controller = pdfView.controller else { return }
+        if controller.mode == .forms { drawFormFieldDecorations(pdfView: pdfView, controller: controller) }
 
         if let annotation = controller.selectedAnnotation, let rect = pdfView.viewRect(for: annotation) {
             let frame = convert(rect, from: pdfView)
@@ -110,6 +111,47 @@ final class InteractionOverlay: NSView {
             }
         case .panning, .moving, .resizing:
             break
+        }
+    }
+
+    /// Field highlights, field names and tab order numbers for Form mode.
+    private func drawFormFieldDecorations(pdfView: EditorPDFView, controller: EditorController) {
+        guard controller.highlightFormFields || controller.showFieldNames || controller.showTabNumbers else { return }
+        let nameAttributes: [NSAttributedString.Key: Any] = [
+            .font: NSFont.systemFont(ofSize: 9.5, weight: .medium),
+            .foregroundColor: NSColor.white,
+            .backgroundColor: NSColor.systemBlue.withAlphaComponent(0.85),
+        ]
+        let numberAttributes: [NSAttributedString.Key: Any] = [
+            .font: NSFont.monospacedDigitSystemFont(ofSize: 9, weight: .bold),
+            .foregroundColor: NSColor.white,
+        ]
+        for page in pdfView.visiblePages {
+            let widgets = page.annotations.filter { $0.isSubtype(.widget) }
+            for (order, widget) in widgets.enumerated() {
+                let rect = convert(pdfView.convert(widget.bounds, from: page), from: pdfView)
+                guard rect.intersects(bounds) else { continue }
+                if controller.highlightFormFields {
+                    NSColor.systemBlue.withAlphaComponent(0.12).setFill()
+                    NSBezierPath(rect: rect).fill()
+                    NSColor.systemBlue.withAlphaComponent(0.55).setStroke()
+                    let outline = NSBezierPath(rect: rect)
+                    outline.lineWidth = 1
+                    outline.stroke()
+                }
+                if controller.showFieldNames, let name = widget.fieldName, !name.isEmpty {
+                    let label = NSAttributedString(string: " \(name) ", attributes: nameAttributes)
+                    label.draw(at: NSPoint(x: rect.minX, y: rect.maxY + 1))
+                }
+                if controller.showTabNumbers {
+                    let badge = NSRect(x: rect.minX - 8, y: rect.maxY - 8, width: 16, height: 16)
+                    NSColor.systemOrange.setFill()
+                    NSBezierPath(ovalIn: badge).fill()
+                    let number = NSAttributedString(string: "\(order + 1)", attributes: numberAttributes)
+                    let size = number.size()
+                    number.draw(at: NSPoint(x: badge.midX - size.width / 2, y: badge.midY - size.height / 2))
+                }
+            }
         }
     }
 

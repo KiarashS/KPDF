@@ -37,7 +37,7 @@ enum EditorMode: String, CaseIterable, Identifiable {
                     .textBox, .note, .rectangle, .oval, .line, .arrow, .stamp, .signature, .measure, .sticker]
         case .edit: return [.select, .editText, .addText, .addImage, .link, .crop]
         case .pages: return []
-        case .forms: return [.select, .textField, .multilineText, .checkbox, .radioButton, .comboBox, .listBox, .pushButton, .signatureField]
+        case .forms: return [.select, .textField, .multilineText, .checkbox, .radioButton, .comboBox, .listBox, .pushButton, .dateField, .signatureField]
         case .protect: return [.select, .redactArea, .redactText]
         }
     }
@@ -65,7 +65,7 @@ enum Tool: String, CaseIterable, Identifiable {
     case select, hand
     case highlight, underline, strikeout, pen, highlighterPen, eraser, textBox, note, rectangle, oval, line, arrow, stamp, signature, measure, sticker
     case editText, addText, addImage, link, crop
-    case textField, multilineText, checkbox, radioButton, comboBox, listBox, pushButton, signatureField
+    case textField, multilineText, checkbox, radioButton, comboBox, listBox, pushButton, dateField, signatureField
     case redactArea, redactText
 
     var id: String { rawValue }
@@ -103,6 +103,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .listBox: return "List Box"
         case .pushButton: return "Button"
         case .signatureField: return "Signature Field"
+        case .dateField: return "Date Field"
         case .redactArea: return "Mark Area"
         case .redactText: return "Mark Text"
         }
@@ -141,6 +142,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .listBox: return "list.bullet.rectangle"
         case .pushButton: return "button.horizontal"
         case .signatureField: return "signature"
+        case .dateField: return "calendar"
         case .redactArea: return "rectangle.dashed"
         case .redactText: return "text.badge.xmark"
         }
@@ -155,7 +157,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .line, .arrow, .measure: return .line
         case .eraser, .note, .editText: return .click
         case .textBox, .rectangle, .oval, .stamp, .signature, .sticker, .addText, .addImage, .link, .crop,
-             .textField, .multilineText, .checkbox, .radioButton, .comboBox, .listBox, .pushButton, .signatureField,
+             .textField, .multilineText, .checkbox, .radioButton, .comboBox, .listBox, .pushButton, .dateField, .signatureField,
              .redactArea:
             return .rect
         }
@@ -171,6 +173,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .listBox: return .listBox
         case .pushButton: return .pushButton
         case .signatureField: return .signature
+        case .dateField: return .textField
         default: return nil
         }
     }
@@ -249,7 +252,7 @@ extension EditorMode {
         case .edit:
             return [[.editText], [.addText], [.addImage], [.link], [.crop]]
         case .forms:
-            return [[.textField, .multilineText], [.checkbox], [.radioButton], [.comboBox, .listBox], [.pushButton], [.signatureField]]
+            return [[.textField, .multilineText], [.checkbox], [.radioButton], [.comboBox], [.listBox], [.pushButton], [.dateField], [.signatureField]]
         case .protect:
             return [[.redactArea], [.redactText]]
         case .read, .pages:

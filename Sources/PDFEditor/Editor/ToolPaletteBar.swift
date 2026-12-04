@@ -41,6 +41,54 @@ struct ModeToolbar: View {
                 }
             }
             separator
+            if controller.mode == .forms {
+                formExtras
+            } else {
+                optionsButton
+            }
+            if controller.mode == .protect {
+                separator
+                ModeActions(controller: controller)
+                    .controlSize(.small)
+            }
+            CloseModeButton(controller: controller)
+        }
+        .padding(5)
+    }
+
+    /// Duplicate-across-pages and the More menu, as in UPDF's Form toolbar.
+    private var formExtras: some View {
+        HStack(spacing: 4) {
+            Button {
+                controller.duplicateFieldAcrossPages()
+            } label: {
+                Image(systemName: "square.on.square")
+                    .font(.system(size: 14, weight: .medium))
+                    .frame(width: 34, height: 32)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(!(controller.selectedAnnotation?.isSubtype(.widget) ?? false))
+            .help("Duplicate the selected field across all pages")
+            Button {
+                showsOptions.toggle()
+            } label: {
+                Label("More", systemImage: "ellipsis")
+                    .font(.system(size: 13, weight: .medium))
+                    .padding(.horizontal, 12)
+                    .frame(height: 32)
+                    .foregroundStyle(.white)
+                    .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Brand.accent.gradient))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .popover(isPresented: $showsOptions, arrowEdge: .bottom) {
+                FormMorePanel(controller: controller)
+            }
+        }
+    }
+
+    private var optionsButton: some View {
             Button {
                 showsOptions.toggle()
             } label: {
@@ -55,14 +103,6 @@ struct ModeToolbar: View {
             .popover(isPresented: $showsOptions, arrowEdge: .bottom) {
                 ToolOptionsPanel(controller: controller)
             }
-            if controller.mode == .protect {
-                separator
-                ModeActions(controller: controller)
-                    .controlSize(.small)
-            }
-            CloseModeButton(controller: controller)
-        }
-        .padding(5)
     }
 
     private var separator: some View {
@@ -206,6 +246,48 @@ struct ModeToolButton: View {
         .onHover { hovering = $0 }
         .help(tool.title)
         .accessibilityLabel(tool.title)
+    }
+}
+
+/// Form mode's More menu: display switches, field recognition and form data.
+@MainActor
+struct FormMorePanel: View {
+    @Bindable var controller: EditorController
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Toggle("Highlight Existing Fields", isOn: $controller.highlightFormFields)
+            Toggle("Display Name", isOn: $controller.showFieldNames)
+            Toggle("Show Tab Numbers", isOn: $controller.showTabNumbers)
+            Divider().padding(.vertical, 6)
+            row("Form Field Recognition", "rectangle.and.text.magnifyingglass") { controller.detectFormFields() }
+            row("Clear Form", "eraser") { controller.resetForm() }
+            Divider().padding(.vertical, 6)
+            row("Import Data", "square.and.arrow.down") { controller.importFormData() }
+            Menu {
+                Button("JSON…") { controller.exportFormData(asCSV: false) }
+                Button("CSV…") { controller.exportFormData(asCSV: true) }
+            } label: {
+                Label("Export Data", systemImage: "square.and.arrow.up")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .menuStyle(.borderlessButton)
+            .padding(.vertical, 6)
+        }
+        .toggleStyle(.switch)
+        .controlSize(.small)
+        .padding(16)
+        .frame(width: 270)
+    }
+
+    private func row(_ title: String, _ image: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: image)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 6)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 

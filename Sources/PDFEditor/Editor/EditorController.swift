@@ -128,6 +128,10 @@ final class EditorController {
     var organizerThumbnailSize: CGFloat = 150
     var selectedStampName = "Approved"
     var selectedSticker = "👍"
+    // Form mode display options, as in UPDF's More menu.
+    var highlightFormFields = true { didSet { pdfView?.overlay.needsDisplay = true } }
+    var showFieldNames = true { didSet { pdfView?.overlay.needsDisplay = true } }
+    var showTabNumbers = false { didSet { pdfView?.overlay.needsDisplay = true } }
     /// The tool each toolbar group last used, keyed by the group's first tool.
     var groupChoices: [Tool: Tool] = [:]
     var customStampText = ""
