@@ -14,9 +14,6 @@ struct ModeToolbar: View {
     /// Edit and Redact have few tools, so they show names as UPDF does.
     private var showsTitles: Bool { controller.mode == .edit || controller.mode == .protect }
 
-    private var tools: [Tool] {
-        controller.mode.tools.filter { $0 != .select && $0 != .hand }
-    }
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
@@ -26,7 +23,7 @@ struct ModeToolbar: View {
         .glassSurface(RoundedRectangle(cornerRadius: 14, style: .continuous), interactive: true)
         .onChange(of: controller.tool) { _, tool in
             // Tools whose choices matter before the first click open their options.
-            if [.stamp, .signature, .measure].contains(tool) { showsOptions = true }
+            if [.stamp, .signature, .measure, .sticker].contains(tool) { showsOptions = true }
         }
     }
 
@@ -34,9 +31,13 @@ struct ModeToolbar: View {
         HStack(spacing: 4) {
             selectGroup
             separator
-            ForEach(tools) { tool in
-                ModeToolButton(tool: tool, showsTitle: showsTitles, isSelected: controller.tool == tool) {
-                    choose(tool)
+            ForEach(controller.mode.toolGroups, id: \.self) { group in
+                if group.count == 1 {
+                    ModeToolButton(tool: group[0], showsTitle: showsTitles, isSelected: controller.tool == group[0]) {
+                        choose(group[0])
+                    }
+                } else {
+                    ToolGroupButton(group: group, controller: controller, showsTitle: showsTitles) { choose($0) }
                 }
             }
             separator
@@ -102,9 +103,75 @@ struct ModeToolbar: View {
     }
 
     private func choose(_ tool: Tool) {
+        if let group = controller.mode.toolGroups.first(where: { $0.contains(tool) }), group.count > 1 {
+            controller.groupChoices[group[0]] = tool
+        }
         controller.tool = tool
         if tool == .addImage { controller.pendingImage = controller.chooseImage() }
         if tool == .signature, controller.signatureStore.signatures.isEmpty { controller.sheet = .newSignature }
+    }
+}
+
+/// A button for a group of related tools: it shows the group's current tool,
+/// and its dropdown switches to another one.
+@MainActor
+struct ToolGroupButton: View {
+    let group: [Tool]
+    let controller: EditorController
+    let showsTitle: Bool
+    let choose: (Tool) -> Void
+
+    private var current: Tool {
+        group.contains(controller.tool) ? controller.tool : (controller.groupChoices[group[0]] ?? group[0])
+    }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ModeToolButton(tool: current, showsTitle: showsTitle, isSelected: group.contains(controller.tool)) {
+                choose(current)
+            }
+            Menu {
+                ForEach(group) { tool in
+                    Button(tool.title, systemImage: tool.systemImage) { choose(tool) }
+                }
+            } label: {
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 9, weight: .bold))
+            }
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .frame(width: 16)
+            .help("More \(current.title.lowercased()) tools")
+        }
+    }
+}
+
+/// Emoji stickers for the Sticker tool.
+@MainActor
+struct StickerPicker: View {
+    @Bindable var controller: EditorController
+
+    var body: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.fixed(34), spacing: 4), count: 8), spacing: 4) {
+            ForEach(Stickers.all, id: \.self) { sticker in
+                Button {
+                    controller.selectedSticker = sticker
+                } label: {
+                    Text(sticker)
+                        .font(.system(size: 22))
+                        .frame(width: 34, height: 34)
+                        .background {
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .fill(controller.selectedSticker == sticker ? Brand.accentSoft : Color.clear)
+                        }
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        Text("Click the page to place it; drag to size it.")
+            .font(.caption)
+            .foregroundStyle(.secondary)
     }
 }
 
@@ -314,6 +381,9 @@ struct StyleControls: View {
             }
             if tool == .stamp {
                 StampPicker(controller: controller)
+            }
+            if tool == .sticker {
+                StickerPicker(controller: controller)
             }
             if tool == .signature {
                 SignaturePicker(controller: controller)

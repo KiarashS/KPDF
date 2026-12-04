@@ -127,6 +127,9 @@ final class EditorController {
     var organizerSelection: Set<Int> = []
     var organizerThumbnailSize: CGFloat = 150
     var selectedStampName = "Approved"
+    var selectedSticker = "👍"
+    /// The tool each toolbar group last used, keyed by the group's first tool.
+    var groupChoices: [Tool: Tool] = [:]
     var customStampText = ""
     var selectedSignatureID: UUID?
     var signaturesRevision = 0

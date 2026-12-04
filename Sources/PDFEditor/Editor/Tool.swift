@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import PDFEditorCore
 
 /// Top-level editing modes, shown as a segmented control in the toolbar.
@@ -34,7 +34,7 @@ enum EditorMode: String, CaseIterable, Identifiable {
         case .read: return [.select, .hand]
         case .comment:
             return [.select, .highlight, .underline, .strikeout, .pen, .highlighterPen, .eraser,
-                    .textBox, .note, .rectangle, .oval, .line, .arrow, .stamp, .signature, .measure]
+                    .textBox, .note, .rectangle, .oval, .line, .arrow, .stamp, .signature, .measure, .sticker]
         case .edit: return [.select, .editText, .addText, .addImage, .link, .crop]
         case .pages: return []
         case .forms: return [.select, .textField, .multilineText, .checkbox, .radioButton, .comboBox, .listBox, .pushButton, .signatureField]
@@ -63,7 +63,7 @@ enum ToolInteraction {
 
 enum Tool: String, CaseIterable, Identifiable {
     case select, hand
-    case highlight, underline, strikeout, pen, highlighterPen, eraser, textBox, note, rectangle, oval, line, arrow, stamp, signature, measure
+    case highlight, underline, strikeout, pen, highlighterPen, eraser, textBox, note, rectangle, oval, line, arrow, stamp, signature, measure, sticker
     case editText, addText, addImage, link, crop
     case textField, multilineText, checkbox, radioButton, comboBox, listBox, pushButton, signatureField
     case redactArea, redactText
@@ -89,6 +89,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .stamp: return "Stamp"
         case .signature: return "Signature"
         case .measure: return "Measure"
+        case .sticker: return "Sticker"
         case .editText: return "Edit Text"
         case .addText: return "Add Text"
         case .addImage: return "Add Image"
@@ -126,6 +127,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .stamp: return "seal"
         case .signature: return "signature"
         case .measure: return "ruler"
+        case .sticker: return "face.smiling"
         case .editText: return "text.cursor"
         case .addText: return "textformat"
         case .addImage: return "photo.badge.plus"
@@ -152,7 +154,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .pen, .highlighterPen: return .ink
         case .line, .arrow, .measure: return .line
         case .eraser, .note, .editText: return .click
-        case .textBox, .rectangle, .oval, .stamp, .signature, .addText, .addImage, .link, .crop,
+        case .textBox, .rectangle, .oval, .stamp, .signature, .sticker, .addText, .addImage, .link, .crop,
              .textField, .multilineText, .checkbox, .radioButton, .comboBox, .listBox, .pushButton, .signatureField,
              .redactArea:
             return .rect
@@ -233,5 +235,41 @@ enum InspectorTab: String, CaseIterable, Identifiable {
         case .document: return "Document"
         case .assistant: return "AI"
         }
+    }
+}
+
+extension EditorMode {
+    /// Tools as they appear in the mode toolbar. Tools in one group share a
+    /// button with a dropdown, as UPDF groups highlight/underline/strikethrough.
+    var toolGroups: [[Tool]] {
+        switch self {
+        case .comment:
+            return [[.highlight, .underline, .strikeout], [.textBox, .addText], [.note], [.pen, .highlighterPen, .eraser],
+                    [.rectangle, .oval, .line, .arrow], [.measure], [.sticker], [.stamp], [.signature]]
+        case .edit:
+            return [[.editText], [.addText], [.addImage], [.link], [.crop]]
+        case .forms:
+            return [[.textField, .multilineText], [.checkbox], [.radioButton], [.comboBox, .listBox], [.pushButton], [.signatureField]]
+        case .protect:
+            return [[.redactArea], [.redactText]]
+        case .read, .pages:
+            return []
+        }
+    }
+}
+
+/// Stickers offered by the Sticker tool.
+enum Stickers {
+    static let all = ["👍", "👎", "✅", "❌", "⭐️", "❗️", "❓", "💡", "🔥", "🎯", "📌", "✍️",
+                      "👀", "🙂", "😀", "🎉", "❤️", "⚠️", "🚩", "📎", "💯", "🙏", "👏", "⏰"]
+
+    static func image(_ sticker: String, size: CGFloat = 160) -> NSImage {
+        let image = NSImage(size: NSSize(width: size, height: size))
+        image.lockFocus()
+        let text = NSAttributedString(string: sticker, attributes: [.font: NSFont.systemFont(ofSize: size * 0.78)])
+        let textSize = text.size()
+        text.draw(at: NSPoint(x: (size - textSize.width) / 2, y: (size - textSize.height) / 2))
+        image.unlockFocus()
+        return image
     }
 }

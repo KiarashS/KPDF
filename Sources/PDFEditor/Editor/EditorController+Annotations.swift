@@ -255,6 +255,11 @@ extension EditorController {
             let annotation = AnnotationFactory.textBox(rect: frame, text: text, style: style, bordered: tool == .textBox)
             add([annotation], to: page, actionName: tool.title)
             beginEditing(annotation)
+        case .sticker:
+            let image = Stickers.image(selectedSticker)
+            let sticker = ImageOverlayAnnotation(image: image, bounds: sized(CGSize(width: 48, height: 48)))
+            sticker.contents = "Sticker \(selectedSticker)"
+            add([sticker], to: page, actionName: "Sticker")
         case .stamp:
             let annotation: PDFAnnotation
             if !customStampText.trimmingCharacters(in: .whitespaces).isEmpty {
