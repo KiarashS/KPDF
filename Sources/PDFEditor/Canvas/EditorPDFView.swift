@@ -137,7 +137,9 @@ final class EditorPDFView: PDFView {
 
     func apply(theme: ReadingTheme) {
         wantsLayer = true
-        layerUsesCoreImageFilters = true
+        // Core Image filters change how the layer is drawn, so turn them on
+        // only for themes that need them.
+        layerUsesCoreImageFilters = theme != .normal
         switch theme {
         case .normal:
             contentFilters = []

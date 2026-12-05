@@ -225,14 +225,15 @@ final class EditorController {
 
     /// Called by the canvas when the visible page or zoom changes.
     func canvasDidScroll() {
-        guard let view = pdfView, let page = view.currentPage else { return }
+        guard let view = pdfView else { return }
+        let percent = Int((view.scaleFactor / actualSizeFactor * 100).rounded())
+        if percent != zoomPercent { zoomPercent = percent }
+        guard let page = view.currentPage else { return }
         let index = document.index(for: page)
         if index != NSNotFound, index != currentPageIndex {
             currentPageIndex = index
             if let fileURL { LibraryStore.shared.recordPosition(of: fileURL, page: index, pageCount: pageCount) }
         }
-        let percent = Int((view.scaleFactor / actualSizeFactor * 100).rounded())
-        if percent != zoomPercent { zoomPercent = percent }
     }
 
     func documentChanged() {
