@@ -24,6 +24,8 @@ final class EditorPDFView: PDFView {
         case inking(page: PDFPage, strokes: [[CGPoint]])
         case rect(page: PDFPage, start: CGPoint, current: CGPoint)
         case line(page: PDFPage, start: CGPoint, current: CGPoint)
+        /// Points placed so far and the pointer position, for polygons and connected lines.
+        case polyline(page: PDFPage, points: [CGPoint], hover: CGPoint)
     }
 
     override init(frame: NSRect) {
@@ -170,7 +172,7 @@ final class EditorPDFView: PDFView {
             return selectableAnnotation(at: point) != nil
         case .pan:
             return true
-        case .ink, .rect, .line, .click:
+        case .ink, .rect, .line, .click, .polyline:
             return page(for: point, nearest: false) != nil
         }
     }
@@ -254,9 +256,47 @@ final class EditorPDFView: PDFView {
             drag = .line(page: page, start: point, current: point)
         case .click:
             controller.handleClick(at: point, on: page)
+        case .polyline:
+            if case .polyline(let current, var points, _) = drag, current === page {
+                if event.clickCount >= 2 {
+                    finishPolyline()
+                    return
+                }
+                points.append(point)
+                drag = .polyline(page: page, points: points, hover: point)
+            } else {
+                drag = .polyline(page: page, points: [point], hover: point)
+            }
         case .pan, .textMarkup:
             break
         }
+        overlay.needsDisplay = true
+    }
+
+    /// Updates the rubber-band segment while placing polygon points.
+    func handleMouseMoved(_ event: NSEvent) {
+        guard case .polyline(let page, let points, _) = drag else { return }
+        var hover = convert(convert(event.locationInWindow, from: nil), to: page)
+        if event.modifierFlags.contains(.shift), let last = points.last { hover = snapped(hover, from: last) }
+        drag = .polyline(page: page, points: points, hover: hover)
+        overlay.needsDisplay = true
+    }
+
+    func finishPolyline() {
+        guard case .polyline(let page, var points, _) = drag else { return }
+        drag = nil
+        // The double-click's first click added a point on top of the last one.
+        if points.count >= 2, hypot(points[points.count - 1].x - points[points.count - 2].x,
+                                    points[points.count - 1].y - points[points.count - 2].y) < 2 {
+            points.removeLast()
+        }
+        controller?.createPolyline(points, on: page)
+        overlay.needsDisplay = true
+    }
+
+    func cancelPolyline() {
+        guard case .polyline = drag else { return }
+        drag = nil
         overlay.needsDisplay = true
     }
 
@@ -288,12 +328,16 @@ final class EditorPDFView: PDFView {
             var end = convert(viewPoint, to: page)
             if event.modifierFlags.contains(.shift) { end = snapped(end, from: start) }
             self.drag = .line(page: page, start: start, current: end)
+        case .polyline(let page, let points, _):
+            self.drag = .polyline(page: page, points: points, hover: convert(viewPoint, to: page))
         }
         overlay.needsDisplay = true
     }
 
     func handleMouseUp(_ event: NSEvent) {
         guard let controller, let drag else { return }
+        // Polygons stay open until double-click or Return.
+        if case .polyline = drag { return }
         self.drag = nil
         switch drag {
         case .panning:
@@ -308,6 +352,8 @@ final class EditorPDFView: PDFView {
             controller.createFromRect(rect.width < 4 && rect.height < 4 ? nil : rect, at: start, on: page)
         case .line(let page, let start, let current):
             controller.createLine(from: start, to: current, on: page)
+        case .polyline:
+            break
         }
         overlay.needsDisplay = true
     }
@@ -383,6 +429,20 @@ final class EditorPDFView: PDFView {
     private func handleKey(_ event: NSEvent, controller: EditorController) -> Bool {
         // Leave typing in text fields alone.
         if window?.firstResponder is NSText { return false }
+        if case .polyline = drag {
+            switch event.keyCode {
+            case 36, 76: finishPolyline(); return true   // return, enter
+            case 53: cancelPolyline(); return true       // escape
+            case 51: // delete removes the last point
+                if case .polyline(let page, var points, let hover) = drag, points.count > 1 {
+                    points.removeLast()
+                    drag = .polyline(page: page, points: points, hover: hover)
+                    overlay.needsDisplay = true
+                }
+                return true
+            default: break
+            }
+        }
         guard controller.selectedAnnotation != nil else {
             if event.keyCode == 53, controller.tool != .select { // escape
                 controller.tool = .select

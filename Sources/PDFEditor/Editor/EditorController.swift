@@ -128,6 +128,7 @@ final class EditorController {
     var organizerThumbnailSize: CGFloat = 150
     var selectedStampName = "Approved"
     var selectedSticker = "👍"
+    var selectedStampID = StampLibrary.builtIn[0].id
     // Form mode display options, as in UPDF's More menu.
     var highlightFormFields = true { didSet { pdfView?.overlay.needsDisplay = true } }
     var showFieldNames = true { didSet { pdfView?.overlay.needsDisplay = true } }

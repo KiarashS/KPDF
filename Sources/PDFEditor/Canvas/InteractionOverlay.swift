@@ -35,7 +35,7 @@ final class InteractionOverlay: NSView {
         guard let tool = pdfView?.controller?.tool else { return }
         switch tool.interaction {
         case .pan: addCursorRect(bounds, cursor: .openHand)
-        case .ink, .rect, .line: addCursorRect(bounds, cursor: .crosshair)
+        case .ink, .rect, .line, .polyline: addCursorRect(bounds, cursor: .crosshair)
         case .click: addCursorRect(bounds, cursor: tool == .editText ? .iBeam : .pointingHand)
         case .select, .textMarkup: break
         }
@@ -109,9 +109,57 @@ final class InteractionOverlay: NSView {
                 let end = point(current, on: page)
                 NSAttributedString(string: " \(label) ", attributes: attributes).draw(at: NSPoint(x: end.x + 8, y: end.y + 8))
             }
+        case .polyline(let page, let points, let hover):
+            guard let first = points.first else { break }
+            let closed = controller.tool == .polygon || controller.tool == .area
+            let path = NSBezierPath()
+            path.move(to: point(first, on: page))
+            for p in points.dropFirst() { path.line(to: point(p, on: page)) }
+            path.line(to: point(hover, on: page))
+            if closed, points.count >= 2 { path.line(to: point(first, on: page)) }
+            path.lineWidth = max(style.lineWidth * pdfView.scaleFactor, 1)
+            style.strokeColor.setStroke()
+            if closed {
+                style.strokeColor.withAlphaComponent(0.1).setFill()
+                path.fill()
+            }
+            path.stroke()
+            for p in points {
+                let dot = point(p, on: page)
+                NSColor.white.setFill()
+                let handle = NSBezierPath(ovalIn: NSRect(x: dot.x - 3, y: dot.y - 3, width: 6, height: 6))
+                handle.fill()
+                style.strokeColor.setStroke()
+                handle.lineWidth = 1
+                handle.stroke()
+            }
+            if controller.tool == .perimeter || controller.tool == .area {
+                let all = points + [hover]
+                let label = controller.tool == .area
+                    ? CommentShapes.areaLabel(all, unit: controller.measureUnit, scale: controller.measureScale)
+                    : CommentShapes.lengthLabel(all, unit: controller.measureUnit, scale: controller.measureScale)
+                let attributes: [NSAttributedString.Key: Any] = [
+                    .font: NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .medium),
+                    .foregroundColor: NSColor.white,
+                    .backgroundColor: NSColor.black.withAlphaComponent(0.7),
+                ]
+                let end = point(hover, on: page)
+                NSAttributedString(string: " \(label) ", attributes: attributes).draw(at: NSPoint(x: end.x + 10, y: end.y + 10))
+            }
         case .panning, .moving, .resizing:
             break
         }
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        trackingAreas.forEach { removeTrackingArea($0) }
+        addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseMoved, .activeInKeyWindow, .inVisibleRect], owner: self))
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        pdfView?.handleMouseMoved(event)
+        super.mouseMoved(with: event)
     }
 
     /// Field highlights, field names and tab order numbers for Form mode.

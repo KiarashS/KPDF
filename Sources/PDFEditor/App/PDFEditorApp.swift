@@ -272,6 +272,20 @@ struct EditorCommands: Commands {
                 .keyboardShortcut("b", modifiers: [.command, .shift])
         }
 
+        CommandMenu("Comment") {
+            ForEach(EditorMode.comment.toolGroups, id: \.self) { group in
+                ForEach(group) { tool in
+                    Button(tool.title) {
+                        controller?.mode = .comment
+                        controller?.tool = tool
+                    }
+                    .keyboardShortcut(tool.shortcut)
+                    .disabled(controller == nil)
+                }
+                Divider()
+            }
+        }
+
         CommandMenu("Tools") {
             ForEach(Array(EditorMode.allCases.enumerated()), id: \.element) { offset, mode in
                 Button(mode.title) { controller?.mode = mode }

@@ -10,6 +10,9 @@ import SwiftUI
 struct ModeToolbar: View {
     @Bindable var controller: EditorController
     @State private var showsOptions = false
+    @State private var showsSelectPanel = false
+    /// The first tool of the group whose properties panel is open (Comment mode).
+    @State private var propertiesGroup: Tool?
 
     /// Edit and Redact have few tools, so they show names as UPDF does.
     private var showsTitles: Bool { controller.mode == .edit || controller.mode == .protect }
@@ -21,10 +24,7 @@ struct ModeToolbar: View {
             ScrollView(.horizontal, showsIndicators: false) { content }
         }
         .glassSurface(RoundedRectangle(cornerRadius: 14, style: .continuous), interactive: true)
-        .onChange(of: controller.tool) { _, tool in
-            // Tools whose choices matter before the first click open their options.
-            if [.stamp, .signature, .measure, .sticker].contains(tool) { showsOptions = true }
-        }
+
     }
 
     private var content: some View {
@@ -32,18 +32,27 @@ struct ModeToolbar: View {
             selectGroup
             separator
             ForEach(controller.mode.toolGroups, id: \.self) { group in
-                if group.count == 1 {
-                    ModeToolButton(tool: group[0], showsTitle: showsTitles, isSelected: controller.tool == group[0]) {
-                        choose(group[0])
+                Group {
+                    if group.count == 1 {
+                        ModeToolButton(tool: group[0], showsTitle: showsTitles, isSelected: controller.tool == group[0]) {
+                            choose(group[0])
+                        }
+                    } else {
+                        ToolGroupButton(group: group, controller: controller, showsTitle: showsTitles) { choose($0) }
                     }
-                } else {
-                    ToolGroupButton(group: group, controller: controller, showsTitle: showsTitles) { choose($0) }
+                }
+                .popover(isPresented: Binding(
+                    get: { propertiesGroup == group[0] },
+                    set: { if !$0 { propertiesGroup = nil } }
+                ), arrowEdge: .bottom) {
+                    ToolPropertiesView(controller: controller)
                 }
             }
-            separator
             if controller.mode == .forms {
+                separator
                 formExtras
-            } else {
+            } else if controller.mode == .edit {
+                separator
                 optionsButton
             }
             if controller.mode == .protect {
@@ -128,27 +137,46 @@ struct ModeToolbar: View {
             }
             .buttonStyle(.plain)
             .help(controller.tool == .hand ? "Hand" : "Select")
-            Menu {
-                Button("Select", systemImage: "cursorarrow") { controller.tool = .select }
-                Button("Hand", systemImage: "hand.raised") { controller.tool = .hand }
+            Button {
+                showsSelectPanel.toggle()
             } label: {
-                Image(systemName: "chevron.down")
+                Image(systemName: showsSelectPanel ? "chevron.up" : "chevron.down")
                     .font(.system(size: 9, weight: .bold))
+                    .frame(width: 16, height: 32)
+                    .foregroundStyle(showsSelectPanel ? Color.white : Color.primary)
+                    .background {
+                        if showsSelectPanel {
+                            RoundedRectangle(cornerRadius: 5, style: .continuous).fill(Brand.accent)
+                        }
+                    }
+                    .contentShape(Rectangle())
             }
-            .menuStyle(.borderlessButton)
-            .menuIndicator(.hidden)
-            .fixedSize()
-            .frame(width: 18)
+            .buttonStyle(.plain)
+            .help("Selection or Hand tool")
+            .popover(isPresented: $showsSelectPanel, arrowEdge: .bottom) {
+                SelectToolPanel(controller: controller) { showsSelectPanel = false }
+            }
         }
     }
 
     private func choose(_ tool: Tool) {
-        if let group = controller.mode.toolGroups.first(where: { $0.contains(tool) }), group.count > 1 {
+        let group = controller.mode.toolGroups.first { $0.contains(tool) }
+        if let group, group.count > 1 {
             controller.groupChoices[group[0]] = tool
+        }
+        // In Comment mode, choosing a tool opens its properties under it, as in
+        // UPDF; choosing the current tool again closes them.
+        if controller.mode == .comment, tool.hasProperties, let group {
+            if controller.tool == tool, propertiesGroup == group[0] {
+                propertiesGroup = nil
+            } else {
+                propertiesGroup = group[0]
+            }
+        } else {
+            propertiesGroup = nil
         }
         controller.tool = tool
         if tool == .addImage { controller.pendingImage = controller.chooseImage() }
-        if tool == .signature, controller.signatureStore.signatures.isEmpty { controller.sheet = .newSignature }
     }
 }
 
@@ -172,7 +200,11 @@ struct ToolGroupButton: View {
             }
             Menu {
                 ForEach(group) { tool in
-                    Button(tool.title, systemImage: tool.systemImage) { choose(tool) }
+                    // A checkmark on the group's current tool, with its shortcut, as in UPDF.
+                    Toggle(isOn: Binding(get: { current == tool }, set: { _ in choose(tool) })) {
+                        Label(tool.title, systemImage: tool.systemImage)
+                    }
+                    .keyboardShortcut(tool.shortcut)
                 }
             } label: {
                 Image(systemName: "chevron.down")

@@ -187,6 +187,24 @@ extension EditorController {
             let color = tool == .highlight ? style.highlightColor.withAlphaComponent(0.5) : style.strokeColor
             let created = AnnotationFactory.markup(kind, selection: selection, color: color)
             addGrouped(created, actionName: tool.title)
+        case .squiggly:
+            var created: [(PDFPage, PDFAnnotation)] = []
+            for line in selection.selectionsByLine() {
+                for page in line.pages {
+                    let bounds = line.bounds(for: page)
+                    guard let ink = AnnotationFactory.ink(strokes: [CommentShapes.squiggle(under: bounds)],
+                                                          color: style.strokeColor.withAlphaComponent(style.opacity), lineWidth: 1) else { continue }
+                    ink.contents = line.string
+                    created.append((page, ink))
+                }
+            }
+            addGrouped(created, actionName: "Squiggly")
+        case .replaceText:
+            // Strike the old words and ask for the replacement in the comment.
+            let created = AnnotationFactory.markup(.strikeOut, selection: selection, color: .systemBlue)
+            created.forEach { $0.1.contents = "Replace “\(text.trimmingCharacters(in: .whitespacesAndNewlines))” with: " }
+            addGrouped(created, actionName: "Replace Text")
+            if let first = created.first?.1 { beginEditing(first) }
         case .redactText:
             var created: [(PDFPage, PDFAnnotation)] = []
             for line in selection.selectionsByLine() {
@@ -232,6 +250,18 @@ extension EditorController {
         case .measure:
             add(AnnotationFactory.measurement(from: start, to: end, unit: measureUnit, scale: measureScale, style: style),
                 to: page, actionName: "Measure", select: false)
+        case .textCallout:
+            // Drag from the point being commented on to where the text goes.
+            var textStyle = style
+            textStyle.lineWidth = max(style.lineWidth, 1)
+            let size = AnnotationFactory.fittingSize(for: "Callout text", style: textStyle)
+            // The box sits beside the end point, on the side away from the start.
+            let frame = CGRect(x: end.x >= start.x ? end.x : end.x - size.width, y: end.y - size.height / 2,
+                               width: size.width, height: size.height)
+            let arrow = AnnotationFactory.line(from: end, to: start, style: style, arrow: true)
+            let text = AnnotationFactory.textBox(rect: frame, text: "Callout text", style: textStyle, bordered: true)
+            add([arrow, text], to: page, actionName: "Text Callout", select: false)
+            beginEditing(text)
         default:
             break
         }
@@ -248,7 +278,7 @@ extension EditorController {
             add([AnnotationFactory.shape(.rectangle, rect: sized(CGSize(width: 120, height: 80)), style: style)], to: page, actionName: "Rectangle")
         case .oval:
             add([AnnotationFactory.shape(.oval, rect: sized(CGSize(width: 120, height: 80)), style: style)], to: page, actionName: "Oval")
-        case .textBox, .addText:
+        case .textBox, .addText, .textComment:
             let text = "Text"
             let size = AnnotationFactory.fittingSize(for: "Type here to add text", style: style)
             let frame = rect ?? CGRect(x: point.x, y: point.y - size.height, width: size.width, height: size.height)
@@ -260,14 +290,20 @@ extension EditorController {
             let sticker = ImageOverlayAnnotation(image: image, bounds: sized(CGSize(width: 48, height: 48)))
             sticker.contents = "Sticker \(selectedSticker)"
             add([sticker], to: page, actionName: "Sticker")
+        case .cloud:
+            let frame = sized(CGSize(width: 140, height: 90))
+            guard let cloud = AnnotationFactory.ink(strokes: [CommentShapes.cloud(around: frame)],
+                                                    color: style.strokeColor.withAlphaComponent(style.opacity),
+                                                    lineWidth: style.lineWidth) else { return }
+            add([cloud], to: page, actionName: "Cloud")
         case .stamp:
-            let annotation: PDFAnnotation
-            if !customStampText.trimmingCharacters(in: .whitespaces).isEmpty {
-                annotation = AnnotationFactory.textStamp(customStampText, center: point, color: style.strokeColor)
-            } else {
-                annotation = AnnotationFactory.standardStamp(selectedStampName, center: point)
-            }
-            if let rect { annotation.bounds = rect }
+            let stamp = StampLibrary.shared.stamp(id: selectedStampID) ?? StampLibrary.builtIn[0]
+            let image = stamp.image(author: AnnotationFactory.authorName, date: Date())
+            let natural = image.size
+            let frame = rect ?? CGRect(x: point.x - natural.width / 2, y: point.y - natural.height / 2,
+                                       width: natural.width, height: natural.height)
+            let annotation = ImageOverlayAnnotation(image: image, bounds: frame)
+            annotation.contents = "Stamp: \(stamp.title)"
             add([annotation], to: page, actionName: "Stamp")
         case .signature:
             guard let signature = signatureStore.signatures.first(where: { $0.id == selectedSignatureID }) ?? signatureStore.signatures.first else {
@@ -324,6 +360,11 @@ extension EditorController {
             beginEditing(note)
         case .editText:
             beginTextEdit(at: point, on: page)
+        case .insertText:
+            guard let caret = AnnotationFactory.ink(strokes: [CommentShapes.caret(at: point)], color: .systemBlue, lineWidth: 1.5) else { return }
+            caret.contents = "Insert: "
+            add([caret], to: page, actionName: "Insert Text")
+            beginEditing(caret)
         default:
             break
         }
@@ -528,5 +569,107 @@ extension EditorController {
         }
         guard !items.isEmpty else { return }
         addGrouped(items, actionName: "Duplicate Field Across Pages")
+    }
+}
+
+extension EditorController {
+    /// Finishes a polygon, connected lines, perimeter or area drawn point by point.
+    func createPolyline(_ points: [CGPoint], on page: PDFPage) {
+        guard points.count >= 2 else { return }
+        let closed = tool == .polygon || tool == .area
+        guard !(closed && points.count < 3) else { return }
+        let stroke = closed ? points + [points[0]] : points
+        guard let shape = AnnotationFactory.ink(strokes: [stroke], color: style.strokeColor.withAlphaComponent(style.opacity),
+                                                lineWidth: style.lineWidth) else { return }
+        var created = [shape]
+        switch tool {
+        case .perimeter, .area:
+            let label = tool == .area
+                ? CommentShapes.areaLabel(points, unit: measureUnit, scale: measureScale)
+                : CommentShapes.lengthLabel(points, unit: measureUnit, scale: measureScale)
+            shape.contents = label
+            var textStyle = style
+            textStyle.fontSize = 10
+            textStyle.textColor = style.strokeColor
+            textStyle.fillColor = NSColor.white.withAlphaComponent(0.85)
+            let size = AnnotationFactory.fittingSize(for: label, style: textStyle)
+            let anchor = tool == .area ? CommentShapes.centroid(points) : points[points.count - 1]
+            created.append(AnnotationFactory.textBox(rect: CGRect(x: anchor.x - size.width / 2, y: anchor.y + 4, width: size.width, height: size.height),
+                                                     text: label, style: textStyle, bordered: false))
+        default:
+            break
+        }
+        add(created, to: page, actionName: tool.title, select: created.count == 1)
+    }
+}
+
+/// Geometry for comment shapes drawn as ink, which every PDF viewer displays.
+enum CommentShapes {
+    /// A wavy line along the bottom of a line of text.
+    static func squiggle(under bounds: CGRect) -> [CGPoint] {
+        let amplitude = max(min(bounds.height * 0.08, 1.6), 0.8)
+        let step = amplitude * 2.2
+        var points: [CGPoint] = []
+        var x = bounds.minX
+        var up = false
+        while x <= bounds.maxX {
+            points.append(CGPoint(x: x, y: bounds.minY + (up ? amplitude : -amplitude) + 0.5))
+            x += step
+            up.toggle()
+        }
+        return points
+    }
+
+    /// A caret (^) marking where text should be inserted.
+    static func caret(at point: CGPoint) -> [CGPoint] {
+        [CGPoint(x: point.x - 4, y: point.y - 7), CGPoint(x: point.x, y: point.y + 1), CGPoint(x: point.x + 4, y: point.y - 7)]
+    }
+
+    /// A scalloped cloud border around `rect`, as connected arcs.
+    static func cloud(around rect: CGRect) -> [CGPoint] {
+        let corners = [CGPoint(x: rect.minX, y: rect.minY), CGPoint(x: rect.maxX, y: rect.minY),
+                       CGPoint(x: rect.maxX, y: rect.maxY), CGPoint(x: rect.minX, y: rect.maxY)]
+        var points: [CGPoint] = []
+        for i in 0..<4 {
+            let a = corners[i], b = corners[(i + 1) % 4]
+            let length = hypot(b.x - a.x, b.y - a.y)
+            guard length > 0 else { continue }
+            let direction = CGPoint(x: (b.x - a.x) / length, y: (b.y - a.y) / length)
+            let outward = CGPoint(x: direction.y, y: -direction.x)
+            let bumps = max(Int((length / 14).rounded()), 1)
+            let bump = length / CGFloat(bumps)
+            let radius = bump / 2
+            for k in 0..<bumps {
+                let center = CGPoint(x: a.x + direction.x * (CGFloat(k) + 0.5) * bump,
+                                     y: a.y + direction.y * (CGFloat(k) + 0.5) * bump)
+                for step in 0...8 {
+                    let t = CGFloat(step) / 8 * .pi
+                    points.append(CGPoint(x: center.x + (-direction.x * cos(t) + outward.x * sin(t)) * radius,
+                                          y: center.y + (-direction.y * cos(t) + outward.y * sin(t)) * radius))
+                }
+            }
+        }
+        if let first = points.first { points.append(first) }
+        return points
+    }
+
+    static func length(_ points: [CGPoint]) -> CGFloat {
+        zip(points, points.dropFirst()).reduce(0) { $0 + hypot($1.1.x - $1.0.x, $1.1.y - $1.0.y) }
+    }
+
+    static func lengthLabel(_ points: [CGPoint], unit: AnnotationFactory.MeasureUnit, scale: CGFloat) -> String {
+        String(format: "%.2f %@", length(points) / unit.points * scale, unit.rawValue)
+    }
+
+    static func areaLabel(_ points: [CGPoint], unit: AnnotationFactory.MeasureUnit, scale: CGFloat) -> String {
+        var sum: CGFloat = 0
+        for (a, b) in zip(points, points.dropFirst() + [points[0]]) { sum += a.x * b.y - b.x * a.y }
+        let area = abs(sum) / 2 / (unit.points * unit.points) * scale * scale
+        return String(format: "%.2f %@²", area, unit.rawValue)
+    }
+
+    static func centroid(_ points: [CGPoint]) -> CGPoint {
+        let count = CGFloat(max(points.count, 1))
+        return CGPoint(x: points.reduce(0) { $0 + $1.x } / count, y: points.reduce(0) { $0 + $1.y } / count)
     }
 }

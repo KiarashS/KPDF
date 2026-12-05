@@ -1,5 +1,6 @@
 import AppKit
 import PDFEditorCore
+import SwiftUI
 
 /// Top-level editing modes, shown as a segmented control in the toolbar.
 enum EditorMode: String, CaseIterable, Identifiable {
@@ -33,8 +34,10 @@ enum EditorMode: String, CaseIterable, Identifiable {
         switch self {
         case .read: return [.select, .hand]
         case .comment:
-            return [.select, .highlight, .underline, .strikeout, .pen, .highlighterPen, .eraser,
-                    .textBox, .note, .rectangle, .oval, .line, .arrow, .stamp, .signature, .measure, .sticker]
+            return [.select, .highlight, .underline, .strikeout, .squiggly, .insertText, .replaceText,
+                    .textComment, .textBox, .textCallout, .note, .pen, .highlighterPen, .eraser,
+                    .rectangle, .oval, .line, .arrow, .polygon, .cloud, .polyline,
+                    .measure, .perimeter, .area, .sticker, .stamp, .signature]
         case .edit: return [.select, .editText, .addText, .addImage, .link, .crop]
         case .pages: return []
         case .forms: return [.select, .textField, .multilineText, .checkbox, .radioButton, .comboBox, .listBox, .pushButton, .dateField, .signatureField]
@@ -59,11 +62,14 @@ enum ToolInteraction {
     case line
     /// Acts on the clicked point.
     case click
+    /// Click to add points; double-click or Return finishes, Esc cancels.
+    case polyline
 }
 
 enum Tool: String, CaseIterable, Identifiable {
     case select, hand
     case highlight, underline, strikeout, pen, highlighterPen, eraser, textBox, note, rectangle, oval, line, arrow, stamp, signature, measure, sticker
+    case squiggly, insertText, replaceText, textComment, textCallout, polygon, cloud, polyline, perimeter, area
     case editText, addText, addImage, link, crop
     case textField, multilineText, checkbox, radioButton, comboBox, listBox, pushButton, dateField, signatureField
     case redactArea, redactText
@@ -88,8 +94,18 @@ enum Tool: String, CaseIterable, Identifiable {
         case .arrow: return "Arrow"
         case .stamp: return "Stamp"
         case .signature: return "Signature"
-        case .measure: return "Measure"
+        case .measure: return "Distance Tool"
         case .sticker: return "Sticker"
+        case .squiggly: return "Squiggly"
+        case .insertText: return "Insert Text"
+        case .replaceText: return "Replace Text"
+        case .textComment: return "Text Comment"
+        case .textCallout: return "Text Callout"
+        case .polygon: return "Polygon"
+        case .cloud: return "Cloud"
+        case .polyline: return "Connected Lines"
+        case .perimeter: return "Perimeter Tool"
+        case .area: return "Area Tool"
         case .editText: return "Edit Text"
         case .addText: return "Add Text"
         case .addImage: return "Add Image"
@@ -129,6 +145,16 @@ enum Tool: String, CaseIterable, Identifiable {
         case .signature: return "signature"
         case .measure: return "ruler"
         case .sticker: return "face.smiling"
+        case .squiggly: return "textformat.abc.dottedunderline"
+        case .insertText: return "text.insert"
+        case .replaceText: return "text.badge.plus"
+        case .textComment: return "textformat"
+        case .textCallout: return "text.bubble"
+        case .polygon: return "pentagon"
+        case .cloud: return "cloud"
+        case .polyline: return "point.topleft.down.to.point.bottomright.curvepath"
+        case .perimeter: return "square.dashed"
+        case .area: return "square.grid.3x3.square"
         case .editText: return "text.cursor"
         case .addText: return "textformat"
         case .addImage: return "photo.badge.plus"
@@ -152,11 +178,14 @@ enum Tool: String, CaseIterable, Identifiable {
         switch self {
         case .select: return .select
         case .hand: return .pan
-        case .highlight, .underline, .strikeout, .redactText: return .textMarkup
+        case .highlight, .underline, .strikeout, .squiggly, .replaceText, .redactText: return .textMarkup
+        case .polygon, .polyline, .perimeter, .area: return .polyline
+        case .textCallout: return .line
+        case .insertText: return .click
         case .pen, .highlighterPen: return .ink
         case .line, .arrow, .measure: return .line
         case .eraser, .note, .editText: return .click
-        case .textBox, .rectangle, .oval, .stamp, .signature, .sticker, .addText, .addImage, .link, .crop,
+        case .textBox, .textComment, .cloud, .rectangle, .oval, .stamp, .signature, .sticker, .addText, .addImage, .link, .crop,
              .textField, .multilineText, .checkbox, .radioButton, .comboBox, .listBox, .pushButton, .dateField, .signatureField,
              .redactArea:
             return .rect
@@ -247,8 +276,10 @@ extension EditorMode {
     var toolGroups: [[Tool]] {
         switch self {
         case .comment:
-            return [[.highlight, .underline, .strikeout], [.textBox, .addText], [.note], [.pen, .highlighterPen, .eraser],
-                    [.rectangle, .oval, .line, .arrow], [.measure], [.sticker], [.stamp], [.signature]]
+            return [[.highlight, .strikeout, .underline, .squiggly, .insertText, .replaceText],
+                    [.textComment, .textBox, .textCallout], [.note], [.pen, .highlighterPen, .eraser],
+                    [.rectangle, .oval, .line, .arrow, .polygon, .cloud, .polyline],
+                    [.measure, .perimeter, .area], [.sticker], [.stamp], [.signature]]
         case .edit:
             return [[.editText], [.addText], [.addImage], [.link], [.crop]]
         case .forms:
@@ -274,5 +305,41 @@ enum Stickers {
         text.draw(at: NSPoint(x: (size - textSize.width) / 2, y: (size - textSize.height) / 2))
         image.unlockFocus()
         return image
+    }
+}
+
+extension Tool {
+    /// UPDF's shortcuts for comment tools.
+    var shortcut: KeyboardShortcut? {
+        func key(_ character: Character, shift: Bool = false) -> KeyboardShortcut {
+            KeyboardShortcut(KeyEquivalent(character), modifiers: shift ? [.control, .shift, .command] : [.control, .command])
+        }
+        switch self {
+        case .highlight: return key("h")
+        case .strikeout: return key("s")
+        case .underline: return key("u")
+        case .squiggly: return key("v")
+        case .insertText: return key("i")
+        case .replaceText: return key("s", shift: true)
+        case .textComment: return key("t")
+        case .textBox: return key("b")
+        case .textCallout: return key("c")
+        case .rectangle: return key("r")
+        case .oval: return key("o")
+        case .line: return key("l")
+        case .arrow: return key("a")
+        case .polygon: return key("y")
+        case .cloud: return key("c", shift: true)
+        case .polyline: return key("y", shift: true)
+        case .measure: return key("d", shift: true)
+        case .perimeter: return key("p", shift: true)
+        case .area: return key("a", shift: true)
+        default: return nil
+        }
+    }
+
+    /// Tools that open a properties panel under their button when chosen.
+    var hasProperties: Bool {
+        ![.select, .hand, .eraser, .insertText].contains(self)
     }
 }
