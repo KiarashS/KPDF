@@ -266,7 +266,7 @@ final class InteractionOverlay: NSView {
 
     /// Whether a markup or shape has a note the user wrote, beyond the text it marks.
     static func hasNote(_ annotation: PDFAnnotation, on page: PDFPage) -> Bool {
-        let markupTypes: [PDFAnnotationSubtype] = [.highlight, .underline, .strikeOut, .square, .circle, .line, .ink, .polygon]
+        let markupTypes: [PDFAnnotationSubtype] = [.highlight, .underline, .strikeOut, .square, .circle, .line, .ink]
         guard markupTypes.contains(where: { annotation.isSubtype($0) }), !annotation.isRedactionMark,
               let note = annotation.contents?.trimmingCharacters(in: .whitespacesAndNewlines), !note.isEmpty else { return false }
         let marked = page.selection(for: annotation.bounds)?.string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
