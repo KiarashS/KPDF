@@ -124,7 +124,7 @@ struct FloatingTopBar: View {
                 }
             }
             .font(.system(size: 13))
-            .foregroundStyle(.white)
+            .foregroundStyle(controller.showsToolsPanel ? Color.white : Color.primary)
             .padding(.horizontal, isCompact ? 11 : 14)
             .padding(.vertical, 9)
             .contentShape(Capsule())
@@ -132,7 +132,7 @@ struct FloatingTopBar: View {
         .buttonStyle(.plain)
         .floatingBar(Capsule(), tint: controller.showsToolsPanel ? Brand.accent : nil)
         .popover(isPresented: $controller.showsToolsPanel, arrowEdge: .bottom) {
-            ToolsPanel(controller: controller).windowAppearance()
+            ToolsPanel(controller: controller)
         }
         .help("All tools")
     }

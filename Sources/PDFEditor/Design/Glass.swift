@@ -38,53 +38,23 @@ private func makeGlass(tint: Color?, interactive: Bool) -> Glass {
 
 // MARK: Floating bars
 
-private struct AppColorSchemeKey: EnvironmentKey {
-    static let defaultValue: ColorScheme? = nil
-}
-
-extension EnvironmentValues {
-    /// The window's color scheme, kept for popovers opened from a floating
-    /// bar, which draws its own content in the dark scheme.
-    var appColorScheme: ColorScheme? {
-        get { self[AppColorSchemeKey.self] }
-        set { self[AppColorSchemeKey.self] = newValue }
-    }
-}
-
-/// How dark the dimming layer under a floating bar is. The page under the
-/// bars is usually white, so white labels need at least this much to stay
-/// readable (about 4.5:1 over a white page).
-private func barDimming(_ style: GlassStyle) -> Double {
-    switch style {
-    case .clear: return 0.55
-    case .regular: return 0.38
-    case .tinted: return 0.42
-    }
-}
-
-/// Floating bars over the pages, styled like the controls in Apple's
-/// Portal: smoked glass with white labels, the same in light and dark mode,
-/// so they read over any page. A tint fills the bar, e.g. the accent for an
-/// active button.
+/// Floating bars over the pages, styled like the controls in Apple's Portal:
+/// clear Liquid Glass with nothing behind the labels, which glow in the
+/// opposite color (dark labels with a white glow in light mode, white labels
+/// with a dark glow in dark mode) so they read over white pages and dark
+/// images alike. A tint fills the bar, e.g. the accent for an active button.
 private struct FloatingBarModifier<S: Shape>: ViewModifier {
     let shape: S
     var tint: Color?
     @Environment(\.colorScheme) private var scheme
-    @Environment(\.appColorScheme) private var appScheme
 
     func body(content: Content) -> some View {
         content
-            .environment(\.appColorScheme, appScheme ?? scheme)
-            .environment(\.colorScheme, .dark)
+            .labelGlow(tint == nil ? (scheme == .dark ? .black : .white) : .black.opacity(0.5))
             .background {
-                if let tint {
-                    shape.fill(tint.gradient)
-                } else {
-                    shape.fill(Color.black.opacity(barDimming(Brand.glass)))
-                }
+                if let tint { shape.fill(tint.gradient) }
             }
             .modifier(BarGlass(shape: shape))
-            .environment(\.colorScheme, .dark)
     }
 }
 
@@ -106,33 +76,24 @@ private struct BarGlass<S: Shape>: ViewModifier {
     private func fallback(_ content: Content) -> some View {
         content
             .background { shape.fill(Brand.glass == .clear ? Material.ultraThinMaterial : Material.regularMaterial) }
-            .overlay { shape.stroke(Color.white.opacity(0.22), lineWidth: 0.6) }
-            .shadow(color: .black.opacity(0.18), radius: 10, y: 4)
-    }
-}
-
-/// Puts the window's color scheme back inside a popover opened from a floating bar.
-private struct RestoreAppearance: ViewModifier {
-    @Environment(\.appColorScheme) private var appScheme
-
-    func body(content: Content) -> some View {
-        if let appScheme {
-            content.environment(\.colorScheme, appScheme).environment(\.appColorScheme, nil)
-        } else {
-            content
-        }
+            .overlay { shape.stroke(Color.white.opacity(0.3), lineWidth: 0.6) }
+            .shadow(color: .black.opacity(0.14), radius: 10, y: 4)
     }
 }
 
 extension View {
-    /// A floating bar over the pages: smoked glass with white labels.
+    /// A floating bar over the pages: clear glass with glowing labels.
     func floatingBar<S: Shape>(_ shape: S, tint: Color? = nil) -> some View {
         modifier(FloatingBarModifier(shape: shape, tint: tint))
     }
 
-    /// For popovers opened from a floating bar: the window's own appearance.
-    func windowAppearance() -> some View {
-        modifier(RestoreAppearance())
+    /// A soft halo around text and icons: a tight edge for crisp outlines and
+    /// a wider haze that lifts them off whatever is under the glass.
+    func labelGlow(_ color: Color) -> some View {
+        compositingGroup()
+            .shadow(color: color.opacity(0.9), radius: 0.8)
+            .shadow(color: color.opacity(0.75), radius: 2.5)
+            .shadow(color: color.opacity(0.45), radius: 6)
     }
 
     /// Liquid Glass on macOS 26; a translucent material with a hairline edge before that.

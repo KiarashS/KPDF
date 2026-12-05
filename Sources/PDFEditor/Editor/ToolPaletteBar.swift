@@ -54,7 +54,7 @@ struct ModeToolbar: View {
                     get: { propertiesGroup == group[0] },
                     set: { if !$0 { propertiesGroup = nil } }
                 ), arrowEdge: .bottom) {
-                    ToolPropertiesView(controller: controller).windowAppearance()
+                    ToolPropertiesView(controller: controller)
                 }
             }
             if controller.mode == .forms {
@@ -100,7 +100,7 @@ struct ModeToolbar: View {
             }
             .buttonStyle(.plain)
             .popover(isPresented: $showsOptions, arrowEdge: .bottom) {
-                FormMorePanel(controller: controller).windowAppearance()
+                FormMorePanel(controller: controller)
             }
         }
     }
@@ -119,7 +119,7 @@ struct ModeToolbar: View {
             .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(showsOptions ? Brand.accent : Color.clear))
             .help("Properties and actions")
             .popover(isPresented: $showsOptions, arrowEdge: .bottom) {
-                ToolOptionsPanel(controller: controller).windowAppearance()
+                ToolOptionsPanel(controller: controller)
             }
     }
 
@@ -163,7 +163,7 @@ struct ModeToolbar: View {
             .buttonStyle(.plain)
             .help("Selection or Hand tool")
             .popover(isPresented: $showsSelectPanel, arrowEdge: .bottom) {
-                SelectToolPanel(controller: controller) { showsSelectPanel = false }.windowAppearance()
+                SelectToolPanel(controller: controller) { showsSelectPanel = false }
             }
         }
     }

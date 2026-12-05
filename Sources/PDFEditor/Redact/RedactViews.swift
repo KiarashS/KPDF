@@ -128,7 +128,7 @@ struct RedactToolbarActions: View {
         HStack(spacing: 4) {
             action("Redact Pages", "rectangle.portrait.slash", selected: showsPages) { showsPages.toggle() }
                 .popover(isPresented: $showsPages, arrowEdge: .bottom) {
-                    RedactPagesPanel(controller: controller) { showsPages = false }.windowAppearance()
+                    RedactPagesPanel(controller: controller) { showsPages = false }
                 }
             action("Find Text & Redact", "text.magnifyingglass", selected: controller.sidebarVisible && controller.sidebarTab == .redact) {
                 controller.beginFindAndRedact()
