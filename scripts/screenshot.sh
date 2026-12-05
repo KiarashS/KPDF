@@ -1,9 +1,9 @@
 #!/bin/bash
 # Takes the README screenshots on a Mac with a logged-in session (CI runs this
-# on GitHub's macOS runner): Home, and docs/sample.pdf open in Comment mode.
+# on GitHub's macOS runner): docs/sample.pdf open in Comment mode, then Home.
 # Usage: scripts/screenshot.sh build/KPDF.app output-folder
 set -euo pipefail
-APP="${1:-build/KPDF.app}"
+APP="$(cd "$(dirname "${1:-build/KPDF.app}")" && pwd)/$(basename "${1:-build/KPDF.app}")"
 OUT="${2:-build/screenshots}"
 mkdir -p "$OUT"
 DOMAIN=com.kpdf.app
@@ -31,9 +31,17 @@ capture() {
   echo "captured $OUT/$name.png"
 }
 
-open -n "$APP"
-capture home
-open -a "$APP" docs/sample.pdf
+quit_app() {
+  osascript -e 'quit app "KPDF"' 2>/dev/null || pkill -x KPDF || true
+  for _ in $(seq 1 20); do pgrep -x KPDF >/dev/null || return 0; sleep 0.5; done
+  pkill -9 -x KPDF || true
+}
+
+# The document first, then Home, which then lists it under Recent.
+open -a "$APP" "$PWD/docs/sample.pdf"
 sleep 4
 capture editor
-osascript -e 'quit app "KPDF"' || pkill -x KPDF || true
+quit_app
+open -n "$APP"
+capture home
+quit_app
