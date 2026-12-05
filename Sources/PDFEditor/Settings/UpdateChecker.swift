@@ -178,14 +178,16 @@ final class UpdateChecker {
         // CI launches an old-numbered copy with -KPDFInstallUpdateNow YES to
         // run a whole update: download, checks, install and relaunch.
         if UserDefaults.standard.bool(forKey: "KPDFInstallUpdateNow") {
+            testLog("version \(currentVersion) at \(Bundle.main.bundlePath), checking GitHub")
             Task {
                 guard let release = await fetch(), Self.isNewer(release.version, than: currentVersion) else {
-                    print("update test: no newer release (\(status))")
+                    testLog("no newer release (\(status))")
                     return
                 }
-                guard await download(release) else { print("update test: download failed (\(status))"); return }
-                guard await replaceApp(release) else { print("update test: install failed (\(status))"); return }
-                print("update test: installed \(release.version), relaunching")
+                testLog("found \(release.version), downloading \(release.download?.absoluteString ?? "nothing")")
+                guard await download(release) else { testLog("download failed (\(status))"); return }
+                guard await replaceApp(release) else { testLog("install failed (\(status))"); return }
+                testLog("installed \(release.version), relaunching")
                 relaunch()
             }
             return
@@ -233,6 +235,11 @@ final class UpdateChecker {
         }
     }
 
+    /// Unbuffered, so the CI log keeps it when the app is stopped.
+    private func testLog(_ message: String) {
+        FileHandle.standardError.write(Data(("update test: " + message + "\n").utf8))
+    }
+
     private func automaticCheck() async {
         guard let release = await fetch(), Self.isNewer(release.version, than: currentVersion),
               UserDefaults.standard.string(forKey: PrefKey.skippedUpdate) != release.version else { return }
@@ -252,6 +259,10 @@ final class UpdateChecker {
             request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
             request.cachePolicy = .reloadIgnoringLocalCacheData
             request.timeoutInterval = 20
+            // CI's shared runners exceed GitHub's limit for anonymous requests.
+            if let token = ProcessInfo.processInfo.environment["KPDF_GITHUB_TOKEN"], !token.isEmpty {
+                request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            }
             let (data, response) = try await URLSession.shared.data(for: request)
             let code = (response as? HTTPURLResponse)?.statusCode ?? 0
             guard code == 200 else { throw UpdateError.server(code) }

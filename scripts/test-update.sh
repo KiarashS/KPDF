@@ -19,7 +19,7 @@ EXPECTED="$(curl -fsSL -H "Authorization: Bearer ${GH_TOKEN:-}" https://api.gith
 echo "Updating a 1.0.1 copy in $TARGET to $EXPECTED"
 
 pkill -x KPDF 2>/dev/null || true
-"$TARGET/Contents/MacOS/KPDF" -KPDFInstallUpdateNow YES > "$WORK/update.log" 2>&1 &
+KPDF_GITHUB_TOKEN="${GH_TOKEN:-}" "$TARGET/Contents/MacOS/KPDF" -KPDFInstallUpdateNow YES > "$WORK/update.log" 2>&1 &
 
 version() { /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$TARGET/Contents/Info.plist" 2>/dev/null || echo missing; }
 for _ in $(seq 1 180); do
