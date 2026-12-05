@@ -101,6 +101,8 @@ struct FloatingTopBar: View {
                     }
                 }
                 .transition(.scale(scale: 0.96).combined(with: .opacity))
+                // Offered all the room between the sides first, so labels show whenever they fit.
+                .layoutPriority(1)
                 Spacer(minLength: 0)
                 historyBar
                     .frame(width: sideWidth, alignment: .trailing)
