@@ -78,7 +78,7 @@ struct SignatureCreatorSheet: View {
                         if let imageData, let image = NSImage(data: imageData) {
                             Image(nsImage: image).resizable().aspectRatio(contentMode: .fit).frame(height: 120)
                         }
-                        Button("Choose Image…") { chooseImage() }
+                        Button("Choose Image…", systemImage: "photo") { chooseImage() }
                         Text("Use a PNG with a transparent background for best results.")
                             .font(.caption).foregroundStyle(.secondary)
                     }
@@ -94,7 +94,7 @@ struct SignatureCreatorSheet: View {
                 Spacer()
                 Button("Cancel", role: .cancel) { dismiss() }
                     .keyboardShortcut(.cancelAction)
-                Button("Save") { save() }
+                Button("Save", systemImage: "square.and.arrow.down") { save() }
                     .keyboardShortcut(.defaultAction)
                     .disabled(!canSave)
             }

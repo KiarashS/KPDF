@@ -377,11 +377,11 @@ struct AttachmentsSidebar: View {
                             .contentShape(Rectangle())
                             .onTapGesture(count: 2) { controller.openAttachment(file) }
                             .contextMenu {
-                                Button("Open") { controller.openAttachment(file) }
-                                Button("Save As…") { controller.saveAttachment(file) }
-                                Button("Edit Description…") { editDescription(of: file) }
+                                Button("Open", systemImage: "arrow.up.forward.app") { controller.openAttachment(file) }
+                                Button("Save As…", systemImage: "square.and.arrow.down.on.square") { controller.saveAttachment(file) }
+                                Button("Edit Description…", systemImage: "text.alignleft") { editDescription(of: file) }
                                 Divider()
-                                Button("Remove", role: .destructive) { controller.removeDocumentFile(file.id) }
+                                Button("Remove", systemImage: "minus.circle", role: .destructive) { controller.removeDocumentFile(file.id) }
                             }
                     }
                 } header: {
@@ -415,11 +415,11 @@ struct AttachmentsSidebar: View {
                         .onTapGesture(count: 2) { controller.openAttachment(item.annotation.file) }
                         .onTapGesture { controller.go(to: item.annotation) }
                         .contextMenu {
-                            Button("Show on Page") { controller.go(to: item.annotation) }
-                            Button("Open") { controller.openAttachment(item.annotation.file) }
-                            Button("Save As…") { controller.saveAttachment(item.annotation.file) }
+                            Button("Show on Page", systemImage: "scope") { controller.go(to: item.annotation) }
+                            Button("Open", systemImage: "arrow.up.forward.app") { controller.openAttachment(item.annotation.file) }
+                            Button("Save As…", systemImage: "square.and.arrow.down.on.square") { controller.saveAttachment(item.annotation.file) }
                             Divider()
-                            Button("Delete", role: .destructive) { controller.remove([item.annotation], actionName: "Delete Attachment") }
+                            Button("Delete", systemImage: "trash", role: .destructive) { controller.remove([item.annotation], actionName: "Delete Attachment") }
                         }
                     }
                 }

@@ -111,7 +111,7 @@ struct GeneralSettings: View {
 
             Section("Options") {
                 LabeledContent {
-                    Button("Make Default") { makeDefaultPDFApp() }
+                    Button("Make Default", systemImage: "checkmark.seal") { makeDefaultPDFApp() }
                 } label: {
                     SettingLabel(title: "Set KPDF as the default PDF app", systemImage: "checkmark.seal", color: .green,
                                  detail: defaultAppMessage)
@@ -153,7 +153,7 @@ struct GeneralSettings: View {
             Section {
                 LabeledContent {
                     HStack {
-                        Button("Show Data Folder") {
+                        Button("Show Data Folder", systemImage: "folder") {
                             let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
                                 .appendingPathComponent("KPDF", isDirectory: true)
                             NSWorkspace.shared.activateFileViewerSelecting([folder])
@@ -451,7 +451,7 @@ struct DocumentSettings: View {
                 }
                 if backupOnSave {
                     LabeledContent("") {
-                        Button("Show Backups") {
+                        Button("Show Backups", systemImage: "clock.arrow.circlepath") {
                             try? FileManager.default.createDirectory(at: Backups.directory, withIntermediateDirectories: true)
                             NSWorkspace.shared.activateFileViewerSelecting([Backups.directory])
                         }

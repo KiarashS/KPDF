@@ -31,7 +31,7 @@ struct CompareView: View {
                 }
                 Spacer()
                 if comparing { ProgressView().controlSize(.small) }
-                Button("Compare") { compare() }
+                Button("Compare", systemImage: "doc.on.doc") { compare() }
                     .keyboardShortcut(.defaultAction)
                     .disabled(oldDocument == nil || newDocument == nil || comparing)
             }

@@ -120,11 +120,11 @@ private struct PluginRow: View {
             ProgressView(value: value).frame(width: 80)
         case .notInstalled:
             Button("Install") { install() }
-                .buttonStyle(.borderedProminent)
+                .glassButtonStyle(prominent: true)
                 .controlSize(.small)
         case .updateAvailable:
             HStack(spacing: 6) {
-                Button("Update") { install() }.controlSize(.small).buttonStyle(.borderedProminent)
+                Button("Update") { install() }.controlSize(.small).glassButtonStyle(prominent: true)
                 removeButton
             }
         case .installed:
@@ -226,7 +226,7 @@ struct TemplatePicker: View {
                             Button("Download Templates") {
                                 Task { await manager.ensure(PluginID.paperTemplates, reason: "New from Template uses ready-made page designs.") }
                             }
-                            .buttonStyle(.borderedProminent)
+                            .glassButtonStyle(prominent: true)
                         }
                     }
                 }
@@ -252,7 +252,7 @@ struct TemplatePicker: View {
                 Button("Cancel", action: close).keyboardShortcut(.cancelAction)
                 Button("Create", action: create)
                     .keyboardShortcut(.defaultAction)
-                    .buttonStyle(.borderedProminent)
+                    .glassButtonStyle(prominent: true)
                     .disabled(selection == nil)
             }
         }

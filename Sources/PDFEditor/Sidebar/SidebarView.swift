@@ -37,7 +37,7 @@ struct IconRail: View {
         .padding(.vertical, 12)
         .frame(width: 54)
         .frame(maxHeight: .infinity)
-        .background(.bar)
+        .background { Color.clear.glassSurface(Rectangle()).ignoresSafeArea() }
         .overlay(alignment: .trailing) { Divider() }
     }
 
@@ -153,16 +153,16 @@ struct ThumbnailList: View {
                         .buttonStyle(.plain)
                         .id(index)
                         .contextMenu {
-                            Button("Rotate Left") { controller.rotatePages(IndexSet(integer: index), by: -90) }
-                            Button("Rotate Right") { controller.rotatePages(IndexSet(integer: index), by: 90) }
+                            Button("Rotate Left", systemImage: "rotate.left") { controller.rotatePages(IndexSet(integer: index), by: -90) }
+                            Button("Rotate Right", systemImage: "rotate.right") { controller.rotatePages(IndexSet(integer: index), by: 90) }
                             Divider()
-                            Button("Insert Blank Page After") {
+                            Button("Insert Blank Page After", systemImage: "doc.badge.plus") {
                                 controller.insertBlankPage(at: index + 1, size: page.bounds(for: .mediaBox).size)
                             }
-                            Button("Duplicate") { controller.duplicatePages(IndexSet(integer: index)) }
-                            Button("Extract…") { controller.extractPages(IndexSet(integer: index)) }
+                            Button("Duplicate", systemImage: "plus.square.on.square") { controller.duplicatePages(IndexSet(integer: index)) }
+                            Button("Extract…", systemImage: "doc.on.doc") { controller.extractPages(IndexSet(integer: index)) }
                             Divider()
-                            Button("Delete", role: .destructive) { controller.deletePages(IndexSet(integer: index)) }
+                            Button("Delete", systemImage: "trash", role: .destructive) { controller.deletePages(IndexSet(integer: index)) }
                         }
                     }
                 }
@@ -227,11 +227,11 @@ struct OutlineSidebar: View {
                     .contentShape(Rectangle())
                     .onTapGesture { controller.go(to: node.outline) }
                     .contextMenu {
-                        Button("Rename…") {
+                        Button("Rename…", systemImage: "pencil") {
                             newTitle = node.title
                             renaming = node
                         }
-                        Button("Delete", role: .destructive) { controller.removeBookmark(node.outline) }
+                        Button("Delete", systemImage: "trash", role: .destructive) { controller.removeBookmark(node.outline) }
                     }
                 }
                 .listStyle(.sidebar)
@@ -250,7 +250,7 @@ struct OutlineSidebar: View {
         }
         .alert("Rename Bookmark", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("Title", text: $newTitle)
-            Button("Rename") {
+            Button("Rename", systemImage: "pencil") {
                 if let node = renaming { controller.renameBookmark(node.outline, to: newTitle) }
                 renaming = nil
             }
@@ -300,7 +300,7 @@ struct AnnotationSidebar: View {
                                 AnnotationRowView(annotation: row.annotation)
                                     .tag(row.id)
                                     .contextMenu {
-                                        Button("Delete", role: .destructive) { controller.remove([row.annotation]) }
+                                        Button("Delete", systemImage: "trash", role: .destructive) { controller.remove([row.annotation]) }
                                     }
                             }
                         }

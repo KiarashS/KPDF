@@ -195,8 +195,8 @@ struct FloatingStatusBar: View {
                     Button("\(percent)%") { controller.zoom(toPercent: percent) }
                 }
                 Divider()
-                Button("Fit Page") { controller.zoomToFit() }
-                Button("Fit Width") { controller.zoomToFitWidth() }
+                Button("Fit Page", systemImage: "arrow.up.left.and.arrow.down.right") { controller.zoomToFit() }
+                Button("Fit Width", systemImage: "arrow.left.and.right") { controller.zoomToFitWidth() }
             } label: {
                 Text("\(controller.zoomPercent)%").font(.system(size: 13).monospacedDigit())
             }
@@ -276,7 +276,7 @@ struct ProgressHUD: View {
                     .font(.callout)
             }
             .padding(24)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+            .glassSurface(RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
     }
 }

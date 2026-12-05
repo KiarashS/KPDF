@@ -174,126 +174,126 @@ struct EditorCommands: Commands {
         // Builders take at most ten entries, so the File and Edit groups are nested.
         Group {
             CommandGroup(replacing: .newItem) {
-                Button("New Blank PDF") { DocumentCreator.newBlank(size: Preferences.blankPaper) }
+                Button("New Blank PDF", systemImage: "doc.badge.plus") { DocumentCreator.newBlank(size: Preferences.blankPaper) }
                     .keyboardShortcut("n")
                 Menu("New From") {
-                    Button("Template…") { TemplatePanel.show() }
+                    Button("Template…", systemImage: "doc.richtext") { TemplatePanel.show() }
                         .keyboardShortcut("n", modifiers: [.command, .shift])
-                    Button("Images…") { DocumentCreator.newFromImages() }
-                    Button("Clipboard") { DocumentCreator.newFromClipboard() }
+                    Button("Images…", systemImage: "photo.on.rectangle") { DocumentCreator.newFromImages() }
+                    Button("Clipboard", systemImage: "doc.on.clipboard") { DocumentCreator.newFromClipboard() }
                         .keyboardShortcut("n", modifiers: [.command, .option])
                     Divider()
                     ForEach([PaperSize.letter, .a4, .legal], id: \.self) { size in
                         Button("Blank \(size.title)") { DocumentCreator.newBlank(size: size) }
                     }
                 }
-                Button("Combine Files…") { DocumentCreator.combineFiles() }
+                Button("Combine Files…", systemImage: "square.stack.3d.down.right") { DocumentCreator.combineFiles() }
                 Divider()
-                Button("Open…") { Workspace.shared.presentOpenPanel() }
+                Button("Open…", systemImage: "folder") { Workspace.shared.presentOpenPanel() }
                     .keyboardShortcut("o")
                 OpenRecentMenu()
                 Divider()
-                Button("Home") { AppRouter.shared.showHome() }
+                Button("Home", systemImage: "house") { AppRouter.shared.showHome() }
                     .keyboardShortcut("h", modifiers: [.command, .shift])
             }
 
             CommandGroup(replacing: .saveItem) {
-                Button("Close Tab") { Workspace.shared.closeFromMenu() }
+                Button("Close Tab", systemImage: "xmark.square") { Workspace.shared.closeFromMenu() }
                     .keyboardShortcut("w")
                 Divider()
-                Button("Save") { controller.map { Workspace.shared.save($0) } }
+                Button("Save", systemImage: "square.and.arrow.down") { controller.map { Workspace.shared.save($0) } }
                     .keyboardShortcut("s")
                     .disabled(controller == nil)
-                Button("Save As…") { controller.map { Workspace.shared.saveAs($0) } }
+                Button("Save As…", systemImage: "square.and.arrow.down.on.square") { controller.map { Workspace.shared.saveAs($0) } }
                     .keyboardShortcut("s", modifiers: [.command, .shift])
                     .disabled(controller == nil)
             }
 
             CommandGroup(replacing: .undoRedo) {
-                Button("Undo") { Workspace.shared.undo() }
+                Button("Undo", systemImage: "arrow.uturn.backward") { Workspace.shared.undo() }
                     .keyboardShortcut("z")
-                Button("Redo") { Workspace.shared.redo() }
+                Button("Redo", systemImage: "arrow.uturn.forward") { Workspace.shared.redo() }
                     .keyboardShortcut("z", modifiers: [.command, .shift])
             }
 
             CommandGroup(before: .windowList) {
-                Button("Show Next Tab") { Workspace.shared.selectNext() }
+                Button("Show Next Tab", systemImage: "chevron.right.square") { Workspace.shared.selectNext() }
                     .keyboardShortcut(.tab, modifiers: [.control])
-                Button("Show Previous Tab") { Workspace.shared.selectPrevious() }
+                Button("Show Previous Tab", systemImage: "chevron.left.square") { Workspace.shared.selectPrevious() }
                     .keyboardShortcut(.tab, modifiers: [.control, .shift])
                 Divider()
             }
 
             CommandGroup(replacing: .printItem) {
-                Button("Print…") { controller?.printDocument() }
+                Button("Print…", systemImage: "printer") { controller?.printDocument() }
                     .keyboardShortcut("p")
                     .disabled(controller == nil)
             }
         }
 
         CommandGroup(after: .saveItem) {
-            Button("Export…") {
+            Button("Export…", systemImage: "square.and.arrow.up") {
                 controller?.convertPreset = nil
                 controller?.sheet = .convert
             }
                 .keyboardShortcut("e", modifiers: [.command, .shift])
                 .disabled(controller == nil)
-            Button("Save Flattened Copy…") { controller?.saveFlattenedCopy() }
+            Button("Save Flattened Copy…", systemImage: "square.stack.3d.down.forward") { controller?.saveFlattenedCopy() }
                 .disabled(controller == nil)
         }
 
         CommandGroup(after: .pasteboard) {
             Divider()
-            Button("Duplicate Annotation") { controller?.duplicateSelectedAnnotation() }
+            Button("Duplicate Annotation", systemImage: "plus.square.on.square") { controller?.duplicateSelectedAnnotation() }
                 .keyboardShortcut("d")
                 .disabled(controller?.selectedAnnotation == nil)
-            Button("Find…") {
+            Button("Find…", systemImage: "magnifyingglass") {
                 controller?.sidebarTab = .search
             }
             .keyboardShortcut("f")
             .disabled(controller == nil)
-            Button("Find Next") { controller?.nextSearchResult() }
+            Button("Find Next", systemImage: "chevron.down") { controller?.nextSearchResult() }
                 .keyboardShortcut("g")
                 .disabled(controller?.searchResults.isEmpty ?? true)
-            Button("Find Previous") { controller?.previousSearchResult() }
+            Button("Find Previous", systemImage: "chevron.up") { controller?.previousSearchResult() }
                 .keyboardShortcut("g", modifiers: [.command, .shift])
                 .disabled(controller?.searchResults.isEmpty ?? true)
         }
 
         CommandGroup(after: .toolbar) {
             Divider()
-            Button("Zoom In") { controller?.zoomIn() }.keyboardShortcut("+")
-            Button("Zoom Out") { controller?.zoomOut() }.keyboardShortcut("-")
-            Button("Actual Size") { controller?.zoom(toPercent: 100) }.keyboardShortcut("0")
-            Button("Fit Page") { controller?.zoomToFit() }.keyboardShortcut("9")
-            Button("Fit Width") { controller?.zoomToFitWidth() }.keyboardShortcut("8")
+            Button("Zoom In", systemImage: "plus.magnifyingglass") { controller?.zoomIn() }.keyboardShortcut("+")
+            Button("Zoom Out", systemImage: "minus.magnifyingglass") { controller?.zoomOut() }.keyboardShortcut("-")
+            Button("Actual Size", systemImage: "1.magnifyingglass") { controller?.zoom(toPercent: 100) }.keyboardShortcut("0")
+            Button("Fit Page", systemImage: "arrow.up.left.and.arrow.down.right") { controller?.zoomToFit() }.keyboardShortcut("9")
+            Button("Fit Width", systemImage: "arrow.left.and.right") { controller?.zoomToFitWidth() }.keyboardShortcut("8")
             Divider()
-            Button("Single Page") { controller?.displayMode = .singlePage }
-            Button("Continuous") { controller?.displayMode = .singlePageContinuous }
-            Button("Two Pages") { controller?.displayMode = .twoUp }
-            Button("Two Pages Continuous") { controller?.displayMode = .twoUpContinuous }
+            Button("Single Page", systemImage: "doc") { controller?.displayMode = .singlePage }
+            Button("Continuous", systemImage: "rectangle.split.1x2") { controller?.displayMode = .singlePageContinuous }
+            Button("Two Pages", systemImage: "book") { controller?.displayMode = .twoUp }
+            Button("Two Pages Continuous", systemImage: "book.pages") { controller?.displayMode = .twoUpContinuous }
             Divider()
             Menu("Reading Theme") {
                 ForEach(ReadingTheme.allCases) { theme in
                     Button(theme.title) { controller?.readingTheme = theme }
                 }
             }
-            Button("Slideshow") { controller?.startPresentation() }
+            Button("Slideshow", systemImage: "play.rectangle") { controller?.startPresentation() }
                 .keyboardShortcut(.return, modifiers: [.command, .shift])
-            Button("Read Aloud") { controller?.toggleReadAloud() }
+            Button("Read Aloud", systemImage: "speaker.wave.2") { controller?.toggleReadAloud() }
         }
 
         CommandMenu("Go") {
-            Button("Next Page") { controller?.nextPage() }
+            Button("Next Page", systemImage: "chevron.down") { controller?.nextPage() }
                 .keyboardShortcut(.downArrow, modifiers: [.command, .option])
-            Button("Previous Page") { controller?.previousPage() }
+            Button("Previous Page", systemImage: "chevron.up") { controller?.previousPage() }
                 .keyboardShortcut(.upArrow, modifiers: [.command, .option])
-            Button("First Page") { controller?.go(toPage: 0) }
+            Button("First Page", systemImage: "arrow.up.to.line") { controller?.go(toPage: 0) }
                 .keyboardShortcut(.upArrow, modifiers: [.command])
-            Button("Last Page") { controller.map { $0.go(toPage: $0.pageCount - 1) } }
+            Button("Last Page", systemImage: "arrow.down.to.line") { controller.map { $0.go(toPage: $0.pageCount - 1) } }
                 .keyboardShortcut(.downArrow, modifiers: [.command])
             Divider()
-            Button("Add Bookmark") { controller?.addBookmark() }
+            Button("Add Bookmark", systemImage: "bookmark") { controller?.addBookmark() }
                 .keyboardShortcut("b", modifiers: [.command, .shift])
         }
 
@@ -309,28 +309,28 @@ struct EditorCommands: Commands {
             }
             Divider()
             Group {
-                Button("Recognize Text (OCR)…") { controller?.sheet = .ocr }
-                Button("Compress…") { controller?.sheet = .compress }
-                Button("Convert…") { controller?.sheet = .convert }
+                Button("Recognize Text (OCR)…", systemImage: "text.viewfinder") { controller?.sheet = .ocr }
+                Button("Compress…", systemImage: "arrow.down.right.and.arrow.up.left") { controller?.sheet = .compress }
+                Button("Convert…", systemImage: "arrow.left.arrow.right") { controller?.sheet = .convert }
                 Divider()
-                Button("Watermark…") { controller?.sheet = .watermark }
-                Button("Header & Footer…") { controller?.sheet = .headerFooter }
-                Button("Background…") { controller?.sheet = .background }
-                Button("Crop Pages…") { controller?.sheet = .crop }
-                Button("Split Document…") { controller?.sheet = .split }
+                Button("Watermark…", systemImage: "drop.halffull") { controller?.sheet = .watermark }
+                Button("Header & Footer…", systemImage: "rectangle.topthird.inset.filled") { controller?.sheet = .headerFooter }
+                Button("Background…", systemImage: "paintbrush") { controller?.sheet = .background }
+                Button("Crop Pages…", systemImage: "crop") { controller?.sheet = .crop }
+                Button("Split Document…", systemImage: "square.split.1x2") { controller?.sheet = .split }
                 Divider()
-                Button("Password & Permissions…") { controller?.sheet = .security }
-                Button("Find Text & Redact…") {
+                Button("Password & Permissions…", systemImage: "lock") { controller?.sheet = .security }
+                Button("Find Text & Redact…", systemImage: "text.magnifyingglass") {
                     controller?.mode = .protect
                     controller?.beginFindAndRedact()
                 }
-                Button("Sanitize Document…") { controller?.sheet = .sanitize }
-                Button("Flatten Annotations") { controller.map { $0.flatten(pages: PageRange.all($0.pageCount)) } }
+                Button("Sanitize Document…", systemImage: "bubbles.and.sparkles") { controller?.sheet = .sanitize }
+                Button("Flatten Annotations", systemImage: "square.3.layers.3d.down.right") { controller.map { $0.flatten(pages: PageRange.all($0.pageCount)) } }
             }
             .disabled(controller == nil)
             Divider()
-            Button("Batch Processing…") { openWindow(id: WindowID.batch) }
-            Button("Compare Documents…") { openWindow(id: WindowID.compare) }
+            Button("Batch Processing…", systemImage: "square.stack.3d.up") { openWindow(id: WindowID.batch) }
+            Button("Compare Documents…", systemImage: "doc.on.doc") { openWindow(id: WindowID.compare) }
         }
     }
 }
@@ -370,7 +370,7 @@ struct OpenRecentMenu: View {
             }
             if !library.recents.isEmpty {
                 Divider()
-                Button("Clear Menu") { library.clearRecents() }
+                Button("Clear Menu", systemImage: "trash") { library.clearRecents() }
             }
         }
     }

@@ -130,7 +130,7 @@ struct WatermarkSheet: View {
                 .pickerStyle(.segmented)
                 if useImage {
                     HStack {
-                        Button("Choose Image…") { image = controller.chooseImage() }
+                        Button("Choose Image…", systemImage: "photo") { image = controller.chooseImage() }
                         if let image {
                             Image(nsImage: image).resizable().aspectRatio(contentMode: .fit).frame(height: 40)
                         }
@@ -199,7 +199,7 @@ struct HeaderFooterSheet: View {
                     .font(.caption).foregroundStyle(.secondary)
                 HStack {
                     Button("Page X of Y") { options.footerCenter = "Page {page} of {pages}" }
-                    Button("Bates Number") { options.footerRight = "{bates}" }
+                    Button("Bates Number", systemImage: "number") { options.footerRight = "{bates}" }
                     Button("Date") { options.headerRight = "{date}" }
                 }
                 .controlSize(.small)
@@ -262,7 +262,7 @@ struct BackgroundSheet: View {
                 }
                 .pickerStyle(.segmented)
                 if useImage {
-                    Button("Choose Image…") { options.image = controller.chooseImage() }
+                    Button("Choose Image…", systemImage: "photo") { options.image = controller.chooseImage() }
                     Toggle("Fill the page", isOn: $options.imageFillsPage)
                 } else {
                     ColorPicker("Color", selection: $color, supportsOpacity: false)
@@ -534,14 +534,14 @@ struct CropSheet: View {
                 marginRow("Left", $left)
                 marginRow("Bottom", $bottom)
                 marginRow("Right", $right)
-                Button("Detect Content Margins") {
+                Button("Detect Content Margins", systemImage: "viewfinder") {
                     guard let page = controller.currentPage, let margins = PageOperations.contentMargins(of: page) else { return }
                     top = margins.top
                     left = margins.left
                     bottom = margins.bottom
                     right = margins.right
                 }
-                Button("Reset Crop (show full page)") {
+                Button("Reset Crop (show full page)", systemImage: "arrow.counterclockwise") {
                     top = 0; left = 0; bottom = 0; right = 0
                 }
             }

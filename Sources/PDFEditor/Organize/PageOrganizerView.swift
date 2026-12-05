@@ -95,18 +95,18 @@ struct PageOrganizerView: View {
     @ViewBuilder
     private func contextMenu(for index: Int) -> some View {
         let targets = controller.organizerSelection.contains(index) ? IndexSet(controller.organizerSelection) : IndexSet(integer: index)
-        Button("Rotate Left") { controller.rotatePages(targets, by: -90) }
-        Button("Rotate Right") { controller.rotatePages(targets, by: 90) }
+        Button("Rotate Left", systemImage: "rotate.left") { controller.rotatePages(targets, by: -90) }
+        Button("Rotate Right", systemImage: "rotate.right") { controller.rotatePages(targets, by: 90) }
         Divider()
-        Button("Insert Blank Page Before") { controller.insertBlankPage(at: index, size: pageSize(index)) }
-        Button("Insert Blank Page After") { controller.insertBlankPage(at: index + 1, size: pageSize(index)) }
-        Button("Insert File After…") { controller.insertFiles(at: index + 1) }
+        Button("Insert Blank Page Before", systemImage: "doc.badge.plus") { controller.insertBlankPage(at: index, size: pageSize(index)) }
+        Button("Insert Blank Page After", systemImage: "doc.badge.plus") { controller.insertBlankPage(at: index + 1, size: pageSize(index)) }
+        Button("Insert File After…", systemImage: "doc.badge.arrow.up") { controller.insertFiles(at: index + 1) }
         Divider()
-        Button("Duplicate") { controller.duplicatePages(targets) }
-        Button("Extract…") { controller.extractPages(targets) }
-        Button("Replace…") { controller.replacePages(targets) }
+        Button("Duplicate", systemImage: "plus.square.on.square") { controller.duplicatePages(targets) }
+        Button("Extract…", systemImage: "doc.on.doc") { controller.extractPages(targets) }
+        Button("Replace…", systemImage: "arrow.triangle.2.circlepath") { controller.replacePages(targets) }
         Divider()
-        Button("Delete", role: .destructive) { controller.deletePages(targets) }
+        Button("Delete", systemImage: "trash", role: .destructive) { controller.deletePages(targets) }
     }
 
     private func pageSize(_ index: Int) -> CGSize {
@@ -178,7 +178,7 @@ struct OrganizerToolbar: View {
         HStack(spacing: 10) {
             Menu {
                 Button("Blank Page") { controller.sheet = .insertBlank }
-                Button("From File…") { controller.insertFiles(at: insertionIndex) }
+                Button("From File…", systemImage: "doc") { controller.insertFiles(at: insertionIndex) }
             } label: {
                 Label("Insert", systemImage: "plus.rectangle.on.rectangle")
             }
@@ -199,7 +199,7 @@ struct OrganizerToolbar: View {
             Button("Delete", systemImage: "trash", role: .destructive) { controller.deletePages(targets) }
                 .disabled(!hasSelection)
             Divider().frame(height: 18)
-            Button("Select All") { controller.organizerSelection = Set(0..<controller.pageCount) }
+            Button("Select All", systemImage: "checkmark.circle") { controller.organizerSelection = Set(0..<controller.pageCount) }
             Slider(value: $controller.organizerThumbnailSize, in: 90...320)
                 .frame(width: 110)
                 .help("Thumbnail size")

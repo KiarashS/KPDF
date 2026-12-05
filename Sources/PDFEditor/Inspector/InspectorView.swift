@@ -58,7 +58,7 @@ struct AnnotationInspector: View {
             if let text = annotation as? TextReplacementAnnotation {
                 Section("Edited Text") {
                     Text(text.text).lineLimit(4)
-                    Button("Edit Text…") {
+                    Button("Edit Text…", systemImage: "character.cursor.ibeam") {
                         controller.beginTextEdit(at: CGPoint(x: text.bounds.midX, y: text.bounds.midY), on: text.page!)
                     }
                 }
@@ -71,7 +71,7 @@ struct AnnotationInspector: View {
                         get: { image.imageRotation },
                         set: { value in controller.modify(image, actionName: "Rotate Image") { ($0 as? ImageOverlayAnnotation)?.imageRotation = value } }
                     ), in: -180...180, step: 15)
-                    Button("Replace Image…") {
+                    Button("Replace Image…", systemImage: "photo.on.rectangle") {
                         if let newImage = controller.chooseImage() {
                             let old = image.image
                             image.image = newImage
@@ -116,9 +116,9 @@ struct AnnotationInspector: View {
 
             Section {
                 HStack {
-                    Button("Duplicate") { controller.duplicateSelectedAnnotation() }
+                    Button("Duplicate", systemImage: "plus.square.on.square") { controller.duplicateSelectedAnnotation() }
                     Spacer()
-                    Button("Delete", role: .destructive) { controller.remove([annotation]) }
+                    Button("Delete", systemImage: "trash", role: .destructive) { controller.remove([annotation]) }
                 }
             }
         }
@@ -175,7 +175,7 @@ struct AnnotationInspector: View {
                     Text("Center").tag(NSTextAlignment.center)
                     Text("Right").tag(NSTextAlignment.right)
                 }
-                Button("Fit Box to Text") {
+                Button("Fit Box to Text", systemImage: "textformat.size") {
                     var style = AnnotationStyle()
                     if let font = annotation.font {
                         style.fontName = font.fontName

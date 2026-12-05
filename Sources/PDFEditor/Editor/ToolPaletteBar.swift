@@ -543,7 +543,7 @@ struct StyleControls: View {
                     .help("Drawing scale, e.g. 100 for 1:100")
             }
             if tool == .addImage {
-                Button("Choose Image…") { controller.pendingImage = controller.chooseImage() }
+                Button("Choose Image…", systemImage: "photo") { controller.pendingImage = controller.chooseImage() }
             }
             if tool == .editText {
                 Text("Click a line of text to edit it")
@@ -552,7 +552,7 @@ struct StyleControls: View {
             if tool == .crop {
                 Text("Drag over the area to keep")
                     .foregroundStyle(.secondary)
-                Button("Crop Options…") { controller.sheet = .crop }
+                Button("Crop Options…", systemImage: "crop") { controller.sheet = .crop }
             }
         }
     }
@@ -606,7 +606,7 @@ struct SignaturePicker: View {
                 }
             }
             if !signatures.isEmpty { Divider() }
-            Button("New Signature…") { controller.sheet = .newSignature }
+            Button("New Signature…", systemImage: "signature") { controller.sheet = .newSignature }
             if let selected = signatures.first(where: { $0.id == controller.selectedSignatureID }) {
                 Button("Delete \"\(selected.name)\"", role: .destructive) {
                     controller.signatureStore.remove(id: selected.id)
@@ -665,10 +665,10 @@ struct ModeActions: View {
                 Button("Detect Fields", systemImage: "wand.and.stars") { controller.detectFormFields() }
                 Button("Reset", systemImage: "arrow.counterclockwise") { controller.resetForm() }
                 Menu {
-                    Button("Import Data (JSON)…") { controller.importFormData() }
+                    Button("Import Data (JSON)…", systemImage: "square.and.arrow.down") { controller.importFormData() }
                     Divider()
-                    Button("Export as JSON…") { controller.exportFormData(asCSV: false) }
-                    Button("Export as CSV…") { controller.exportFormData(asCSV: true) }
+                    Button("Export as JSON…", systemImage: "curlybraces") { controller.exportFormData(asCSV: false) }
+                    Button("Export as CSV…", systemImage: "tablecells") { controller.exportFormData(asCSV: true) }
                 } label: {
                     Label("Data", systemImage: "square.and.arrow.up.on.square")
                 }

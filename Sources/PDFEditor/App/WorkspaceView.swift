@@ -118,8 +118,8 @@ struct TabStrip: View {
                 .gesture(WindowDragGesture())
                 .onTapGesture(count: 2) { AppRouter.shared.mainWindow?.performZoom(nil) }
         }
-        .background(.bar)
-        .overlay(alignment: .bottom) { Divider() }
+        .background { Color.clear.glassSurface(Rectangle()).ignoresSafeArea() }
+        .overlay(alignment: .bottom) { Divider().opacity(0.5) }
     }
 }
 
@@ -176,16 +176,16 @@ struct DocumentTab: View {
         .onHover { hovering = $0 }
         .help(document.fileURL?.path ?? document.tabTitle)
         .contextMenu {
-            Button("Close Tab") { workspace.close(document) }
-            Button("Close Other Tabs") { workspace.closeOthers(than: document) }
+            Button("Close Tab", systemImage: "xmark.square") { workspace.close(document) }
+            Button("Close Other Tabs", systemImage: "xmark.square.fill") { workspace.closeOthers(than: document) }
                 .disabled(workspace.documents.count < 2)
             Divider()
-            Button("Save") { workspace.save(document) }
-            Button("Save As…") { workspace.saveAs(document) }
+            Button("Save", systemImage: "square.and.arrow.down") { workspace.save(document) }
+            Button("Save As…", systemImage: "square.and.arrow.down.on.square") { workspace.saveAs(document) }
             if let url = document.fileURL {
                 Divider()
-                Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
-                Button("Copy Path") {
+                Button("Show in Finder", systemImage: "folder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+                Button("Copy Path", systemImage: "doc.on.clipboard") {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(url.path, forType: .string)
                 }

@@ -230,7 +230,7 @@ struct HomeView: View {
             Text(section == .recent ? "Open a PDF or drop one here." : "Star a file from its card to keep it here.")
                 .foregroundStyle(.secondary)
             if section == .recent {
-                Button("Open File…") { Workspace.shared.presentOpenPanel() }
+                Button("Open File…", systemImage: "folder") { Workspace.shared.presentOpenPanel() }
                     .glassButtonStyle(prominent: true)
                     .tint(Brand.accent)
             }
@@ -437,7 +437,7 @@ struct FileContextMenu: View {
     let library: LibraryStore
 
     var body: some View {
-        Button("Open") { library.open(item) }
+        Button("Open", systemImage: "arrow.up.forward.app") { library.open(item) }
         Button(item.starred ? "Unstar" : "Star") { library.toggleStar(item) }
         Divider()
         Menu("Open With Tool") {
@@ -446,8 +446,8 @@ struct FileContextMenu: View {
             }
         }
         Divider()
-        Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([item.url]) }
-        Button("Copy Path") {
+        Button("Show in Finder", systemImage: "folder") { NSWorkspace.shared.activateFileViewerSelecting([item.url]) }
+        Button("Copy Path", systemImage: "doc.on.clipboard") {
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(item.path, forType: .string)
         }
