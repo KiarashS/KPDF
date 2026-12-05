@@ -51,10 +51,15 @@ private struct FloatingBarModifier<S: Shape>: ViewModifier {
     func body(content: Content) -> some View {
         content
             .labelGlow(tint == nil ? (scheme == .dark ? .black : .white) : .black.opacity(0.5))
+            // The labels and anything they open keep the window's appearance…
+            .environment(\.colorScheme, scheme)
             .background {
                 if let tint { shape.fill(tint.gradient) }
             }
             .modifier(BarGlass(shape: shape))
+            // …while clear glass is drawn in its light form: in the dark form
+            // macOS darkens it to near black.
+            .environment(\.colorScheme, Brand.glass == .clear ? .light : scheme)
     }
 }
 
