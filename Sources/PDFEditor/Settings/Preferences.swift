@@ -62,6 +62,7 @@ enum PrefKey {
     static let measureLabels = "measure.labels"
     // Plugins
     static let autoDownloadPlugins = "plugins.autoDownload"
+    static let updatePlugins = "plugins.autoUpdate"
 }
 
 /// Kept for older call sites.
@@ -284,7 +285,8 @@ enum Preferences {
             PrefKey.measureScale: 1.0,
             PrefKey.measurePrecision: 2,
             PrefKey.measureLabels: true,
-            PrefKey.autoDownloadPlugins: false,
+            PrefKey.autoDownloadPlugins: true,
+            PrefKey.updatePlugins: true,
         ])
     }
 
@@ -351,6 +353,7 @@ enum Preferences {
 
     // Plugins
     static var autoDownloadPlugins: Bool { store.bool(forKey: PrefKey.autoDownloadPlugins) }
+    static var updatePlugins: Bool { store.bool(forKey: PrefKey.updatePlugins) }
 
     /// Pushes settings that live outside SwiftUI (appearance, core library options).
     static func apply() {

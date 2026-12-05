@@ -65,6 +65,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if Preferences.pruneMissingRecents { LibraryStore.shared.removeMissingFiles() }
         if Preferences.restoreSession { SessionStore.restore() }
         UpdateChecker.shared.checkIfDue()
+        PluginManager.shared.start()
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
@@ -176,6 +177,8 @@ struct EditorCommands: Commands {
                 Button("New Blank PDF") { DocumentCreator.newBlank(size: Preferences.blankPaper) }
                     .keyboardShortcut("n")
                 Menu("New From") {
+                    Button("Template…") { TemplatePanel.show() }
+                        .keyboardShortcut("n", modifiers: [.command, .shift])
                     Button("Images…") { DocumentCreator.newFromImages() }
                     Button("Clipboard") { DocumentCreator.newFromClipboard() }
                         .keyboardShortcut("n", modifiers: [.command, .option])

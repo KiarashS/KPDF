@@ -1,0 +1,22 @@
+{
+  "id": "signature-fonts",
+  "name": "Signature Fonts",
+  "summary": "Eleven handwriting and script typefaces for typed signatures and text boxes.",
+  "version": "1.0",
+  "kind": "fonts",
+  "systemImage": "signature",
+  "license": "SIL Open Font License 1.1 (see licenses/)",
+  "fonts": [
+    "DancingScript-Regular",
+    "GreatVibes-Regular",
+    "Sacramento-Regular",
+    "Allura-Regular",
+    "AlexBrush-Regular",
+    "PinyonScript-Regular",
+    "MrDafoe-Regular",
+    "HerrVonMuellerhoff-Regular",
+    "MonsieurLaDoulaise-Regular",
+    "Caveat-Regular",
+    "Kalam-Regular"
+  ]
+}

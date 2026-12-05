@@ -113,6 +113,7 @@ struct HomeView: View {
 
             Menu {
                 Button("Blank Page", systemImage: "doc") { DocumentCreator.newBlank(size: Preferences.blankPaper) }
+                Button("From Template…", systemImage: "doc.richtext") { TemplatePanel.show() }
                 Button("From Images…", systemImage: "photo.on.rectangle") { DocumentCreator.newFromImages() }
                 Button("From Clipboard", systemImage: "doc.on.clipboard") { DocumentCreator.newFromClipboard() }
                 Button("Combine Files…", systemImage: "square.stack.3d.down.right") { DocumentCreator.combineFiles() }
@@ -472,6 +473,7 @@ struct HomeToolsSheet: View {
             }
             group("Create") {
                 tile("Blank PDF", "doc", [.gray, .secondary]) { DocumentCreator.newBlank(size: Preferences.blankPaper) }
+                tile("From Template", "doc.richtext", QuickTool.compress.colors) { TemplatePanel.show() }
                 tile("From Images", "photo.on.rectangle", QuickTool.toImage.colors) { DocumentCreator.newFromImages() }
                 tile("From Clipboard", "doc.on.clipboard", QuickTool.insert.colors) { DocumentCreator.newFromClipboard() }
                 tile("Combine Files", "square.stack.3d.down.right.fill", QuickTool.split.colors) { DocumentCreator.combineFiles() }

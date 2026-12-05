@@ -1,0 +1,297 @@
+{
+  "format": 1,
+  "plugins": [
+    {
+      "id": "business-stamps",
+      "name": "Business Stamps",
+      "summary": "Paid, Overdue, Shipped, Verified and 18 more stamps for invoices and paperwork.",
+      "version": "1.0",
+      "kind": "stamps",
+      "systemImage": "seal.fill",
+      "files": [
+        {
+          "path": "plugin.json",
+          "size": 225,
+          "sha256": "967bccde33f351a3d0f42947e618718da356b2cdb5e2ed6a22204f3f6f2590d0"
+        },
+        {
+          "path": "stamps.json",
+          "size": 3450,
+          "sha256": "10a3d886504510e661d5858d046dfb106256bfa7d58a80bde42272840627ef35"
+        }
+      ],
+      "size": 3675
+    },
+    {
+      "id": "paper-templates",
+      "name": "Paper Templates",
+      "summary": "Ruled, grid, dot, isometric, music, Cornell, checklist and storyboard pages in Letter and A4.",
+      "version": "1.0",
+      "kind": "templates",
+      "systemImage": "doc.richtext",
+      "files": [
+        {
+          "path": "checklist-a4.pdf",
+          "size": 1042,
+          "sha256": "3c7a771d227c86e1bbf19f12bd09c84e08841b1a009ed13e943399997e3f84ff"
+        },
+        {
+          "path": "checklist-letter.pdf",
+          "size": 1018,
+          "sha256": "1aad52383c09914faa1810499134bc6a7d9bfc5a276285ce4a72c40e395ba056"
+        },
+        {
+          "path": "cornell-a4.pdf",
+          "size": 1059,
+          "sha256": "4d8ec2f8107aad41863e46c907801ea97d15d361ebf9f377be1a7240c3775f59"
+        },
+        {
+          "path": "cornell-letter.pdf",
+          "size": 1035,
+          "sha256": "7dc1eae0f1fa73bc7befefbf7497eec406fff80920a060295afb7cea9c2c1ce5"
+        },
+        {
+          "path": "dots-5mm-a4.pdf",
+          "size": 99573,
+          "sha256": "c299103fb3c3af2fc3d03b3a12b10a6b3724db40adce46859ff643c5824d846f"
+        },
+        {
+          "path": "dots-5mm-letter.pdf",
+          "size": 94931,
+          "sha256": "35d2cc704183fcba8bc9079a6c58547ade2c7a9d73ea83a39fddd6e5b4e3316d"
+        },
+        {
+          "path": "grid-5mm-a4.pdf",
+          "size": 1495,
+          "sha256": "c9aaeb8c53835e5ceccdb07bdcda032aa24190dbeada36999f9db27378a98d78"
+        },
+        {
+          "path": "grid-5mm-letter.pdf",
+          "size": 1437,
+          "sha256": "0ab44fa54b792e4446d240b99a548adbab3854493b3aa35698f70035c9509e61"
+        },
+        {
+          "path": "grid-engineering-a4.pdf",
+          "size": 1367,
+          "sha256": "eebbb3de906f033f9d290f3fbfcd311438976987264497ffc5aa21faf08db15c"
+        },
+        {
+          "path": "grid-engineering-letter.pdf",
+          "size": 1322,
+          "sha256": "0e10e07e63c044309bab0671875b547d5b4914f49b81b11572ae5281717a7596"
+        },
+        {
+          "path": "isometric-a4.pdf",
+          "size": 2711,
+          "sha256": "d7f2be5e74d832a90c47f125d748b3d1c4a473c5e8e1d64e2952ea8946e1ccfe"
+        },
+        {
+          "path": "isometric-letter.pdf",
+          "size": 2690,
+          "sha256": "dc34f1ebdc7194678f14579ca54c2fad8b8abfccf6cff54015c80782cd5c24da"
+        },
+        {
+          "path": "lined-college-a4.pdf",
+          "size": 927,
+          "sha256": "7e18e6b102202343ee8a4d654223813326822ced1711b218c5c9ae5ac26fc0a5"
+        },
+        {
+          "path": "lined-college-letter.pdf",
+          "size": 913,
+          "sha256": "78303c064737b859375d0acf3dd41825fed4b1cb187bb2ed65fcad72dc195ee4"
+        },
+        {
+          "path": "lined-narrow-a4.pdf",
+          "size": 924,
+          "sha256": "1a0b801a6f234f9b1ccc867932776de7a26be9d0ca181db7b0b17cfb54ca21ea"
+        },
+        {
+          "path": "lined-narrow-letter.pdf",
+          "size": 911,
+          "sha256": "cef6f25963a2e5f6d426c54d0fbf430b0f184ab75672d8ddac32de43043c896e"
+        },
+        {
+          "path": "lined-wide-a4.pdf",
+          "size": 898,
+          "sha256": "3af87206d0c1625eca49529f160a24070a0818632da583d0182b2452f20191b5"
+        },
+        {
+          "path": "lined-wide-letter.pdf",
+          "size": 887,
+          "sha256": "dc23069c9bf78375e9c105dd7144056ff37dbb1779607352ee15e50b536432c4"
+        },
+        {
+          "path": "music-a4.pdf",
+          "size": 1129,
+          "sha256": "23ca2b9e0c9a0ad241bb014095ac7eed855d548db13b190e4d99324bbeb482ed"
+        },
+        {
+          "path": "music-letter.pdf",
+          "size": 1130,
+          "sha256": "60b4992e173fd227af1de26096c272307c3994cc94d2a24eeab32d91b79a112d"
+        },
+        {
+          "path": "plugin.json",
+          "size": 245,
+          "sha256": "6c86a56af5b0bbd7eaaa298354e5094f078ba27616bb7067329a6ca7da6e9922"
+        },
+        {
+          "path": "storyboard-a4.pdf",
+          "size": 861,
+          "sha256": "37eed586301420aa69bc2aa35f6b18c9db0c5ef5c5b9057779125a6da1342930"
+        },
+        {
+          "path": "storyboard-letter.pdf",
+          "size": 856,
+          "sha256": "847cb2d150ca03b37437811a5c9ea34bcfbf6852a429e57a4621d912777d83ba"
+        },
+        {
+          "path": "templates.json",
+          "size": 2134,
+          "sha256": "e1c53dd49d13a8fa48b30facd777756ce956442f653aa7fe244d84c481a7c380"
+        }
+      ],
+      "size": 221495
+    },
+    {
+      "id": "signature-fonts",
+      "name": "Signature Fonts",
+      "summary": "Eleven handwriting and script typefaces for typed signatures and text boxes.",
+      "version": "1.0",
+      "kind": "fonts",
+      "systemImage": "signature",
+      "license": "SIL Open Font License 1.1 (see licenses/)",
+      "fonts": [
+        "DancingScript-Regular",
+        "GreatVibes-Regular",
+        "Sacramento-Regular",
+        "Allura-Regular",
+        "AlexBrush-Regular",
+        "PinyonScript-Regular",
+        "MrDafoe-Regular",
+        "HerrVonMuellerhoff-Regular",
+        "MonsieurLaDoulaise-Regular",
+        "Caveat-Regular",
+        "Kalam-Regular"
+      ],
+      "files": [
+        {
+          "path": "AlexBrush-Regular.ttf",
+          "size": 116244,
+          "sha256": "df702038d8e27797230c77959c139eeea38cac0caf53e19ea5b513d3b0d3362d"
+        },
+        {
+          "path": "Allura-Regular.ttf",
+          "size": 246632,
+          "sha256": "9c142b2e515832c0dfc4ff8b8ea18f40314943bf937b72e2b23c4661bac14cc6"
+        },
+        {
+          "path": "Caveat.ttf",
+          "size": 403648,
+          "sha256": "0bdb6b660482d31531b3945849fba5916b3ef8695da7024a9e6b9ee3c4157988"
+        },
+        {
+          "path": "DancingScript.ttf",
+          "size": 133636,
+          "sha256": "21808625578fe8d8cd10cb684be546dca077b27cd03a53a2f1ec11dc743c924c"
+        },
+        {
+          "path": "GreatVibes-Regular.ttf",
+          "size": 457588,
+          "sha256": "8d509802186f1b51572531ecf313e8098f9a5bfdfaca93f0c9b34467f9982d15"
+        },
+        {
+          "path": "HerrVonMuellerhoff-Regular.ttf",
+          "size": 46624,
+          "sha256": "ba8ac10807a79462b7c8265b2eebb8419e5017fdc1a5828b1a071d9e8478772e"
+        },
+        {
+          "path": "Kalam-Regular.ttf",
+          "size": 427360,
+          "sha256": "57cecb63d4608019371954274ae1d8c397764debd5b19d4a33c1efa4dc923c0b"
+        },
+        {
+          "path": "MonsieurLaDoulaise-Regular.ttf",
+          "size": 54288,
+          "sha256": "dd3e04fbe661a7a70ff87b56b446e57a2605de5659c84d35ef58f4606ee68fad"
+        },
+        {
+          "path": "MrDafoe-Regular.ttf",
+          "size": 47976,
+          "sha256": "a42a3c66a709927f358243fdfcbc437bd8eb188e2ee6a680c52f5be12c670fd2"
+        },
+        {
+          "path": "PinyonScript-Regular.ttf",
+          "size": 151412,
+          "sha256": "4aab130a6ed27f8b8117738c84a5602edf9300cdcc0651a9a65bf96f451ac29a"
+        },
+        {
+          "path": "Sacramento-Regular.ttf",
+          "size": 79696,
+          "sha256": "9341fda10adbfeb7efc94302b34507a3e227d7e7f5c432df3f5ac8753ff73d24"
+        },
+        {
+          "path": "licenses/AlexBrush-OFL.txt",
+          "size": 4489,
+          "sha256": "0ee34ce7c99b0deb7f7332bca0a4950d3796c23c00de77ada8aa29a4b55ff2c2"
+        },
+        {
+          "path": "licenses/Allura-OFL.txt",
+          "size": 4478,
+          "sha256": "c8cb4c94a558b6cb82ac5dc981a73a0b8aee35a5c52c8a7832fc0280c289ad49"
+        },
+        {
+          "path": "licenses/Caveat-OFL.txt",
+          "size": 4385,
+          "sha256": "1f9d81d094273d82f3898a1ee8b598a717d050ecbf5ff7bede105b704880157b"
+        },
+        {
+          "path": "licenses/DancingScript-OFL.txt",
+          "size": 4443,
+          "sha256": "6f090277c00af96651ce6dbcc38ff1591047a3bffef486e80b6a32e8276a8201"
+        },
+        {
+          "path": "licenses/GreatVibes-OFL.txt",
+          "size": 4399,
+          "sha256": "61093a21f5e63dedf54222b3c09997e54c0fe43e3851d21386e02ddcbc246d49"
+        },
+        {
+          "path": "licenses/HerrVonMuellerhoff-OFL.txt",
+          "size": 4410,
+          "sha256": "50265d2b41f8ad2dd350532d2286509aa694021b4aa0490b06f0068e4ed78c27"
+        },
+        {
+          "path": "licenses/Kalam-OFL.txt",
+          "size": 4373,
+          "sha256": "f62ef357d3a1c3d27edd35a6e1ba350e8a8d13499797964eeadefbf0b3b15d1f"
+        },
+        {
+          "path": "licenses/MonsieurLaDoulaise-OFL.txt",
+          "size": 4410,
+          "sha256": "a5fc033225d145b43fd7391482ae7689825414ce29a01614d651a3012b57c81e"
+        },
+        {
+          "path": "licenses/MrDafoe-OFL.txt",
+          "size": 4398,
+          "sha256": "0da6a3e5b24a9fa04085c20a2a1d3101eeb1e0bff56a2291f407187e1b2adcf2"
+        },
+        {
+          "path": "licenses/PinyonScript-OFL.txt",
+          "size": 4384,
+          "sha256": "61d07cb0eaa943943648df2b11d0c2210e772053c192871e13f680b53fe0b77e"
+        },
+        {
+          "path": "licenses/Sacramento-OFL.txt",
+          "size": 4431,
+          "sha256": "2e2cb5a98da665f2ab82a9fd01fb18c2337f845761b0c163f690ed65f3b94677"
+        },
+        {
+          "path": "plugin.json",
+          "size": 586,
+          "sha256": "1c9455c5f890ed311594cef82f481fee4c2e23c39b58ff5368976aa61f9ae835"
+        }
+      ],
+      "size": 2214290
+    }
+  ]
+}

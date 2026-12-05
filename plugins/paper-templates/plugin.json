@@ -1,0 +1,8 @@
+{
+  "id": "paper-templates",
+  "name": "Paper Templates",
+  "summary": "Ruled, grid, dot, isometric, music, Cornell, checklist and storyboard pages in Letter and A4.",
+  "version": "1.0",
+  "kind": "templates",
+  "systemImage": "doc.richtext"
+}

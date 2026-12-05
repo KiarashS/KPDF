@@ -93,7 +93,16 @@ KPDF > Settings has tabs along the top:
 - View: single or two-page layout, continuous scrolling, cover page, reading theme, page gaps and shadows, opening zoom, what 100% means (screen points or printed size), and the mode, pointer and sidebar a document opens with; the page navigation bar and tool names in toolbars
 - Documents: high performance mode, resuming at the last page, backups of the previous version on save, paper size for new PDFs, alignment snapping while moving annotations (Option moves freely), and redaction defaults
 - Commenting: author name, indicators on comments with notes, whether tools stay selected after use (double-click a tool to keep it when they don't), the default attachment icon, and whether KPDF asks before opening an attached file
+- Plugins: automatic downloads and updates, and installing or removing each plugin
 - Measuring: orthographic lines, a live measurement panel, snapping to endpoints, midpoints, paths and intersections, scale ratio, precision and labels
+
+### Plugins
+Optional content lives in [`plugins/`](plugins) in this repository and is downloaded the first time a feature needs it, into `~/Library/Application Support/KPDF/Plugins`. KPDF reads `plugins/index.json`, downloads each file from `raw.githubusercontent.com`, and installs a plugin only if every file matches the size and SHA-256 listed in the index.
+- Signature Fonts: eleven handwriting typefaces under the SIL Open Font License (Dancing Script, Great Vibes, Sacramento, Allura, Alex Brush, Pinyon Script, Mr Dafoe, Herr Von Muellerhoff, Monsieur La Doulaise, Caveat, Kalam), offered in typed signatures and text boxes
+- Business Stamps: 22 more stamps such as Paid, Overdue, Shipped, Verified and Top Secret
+- Paper Templates: ruled, grid, dot, isometric, music staff, Cornell notes, checklist and storyboard pages in Letter and A4, used by File > New From > Template (⇧⌘N)
+
+Settings > Plugins lists them with install, update and remove buttons, and turns automatic downloads and updates on or off. With automatic downloads off, KPDF asks before each one. To change a plugin, edit its folder and run `python3 scripts/make_plugins.py`, which rebuilds the stamp and template files and the index.
 
 ## How text editing works
 

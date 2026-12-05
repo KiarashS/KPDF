@@ -156,7 +156,8 @@ struct FontRow: View {
             Text("Font").font(.caption).foregroundStyle(.secondary)
             HStack {
                 Picker("Font", selection: $controller.style.fontName) {
-                    ForEach(["Helvetica", "Helvetica-Bold", "Times-Roman", "Times-Bold", "Courier", "Georgia", "Avenir Next", "Menlo"], id: \.self) {
+                    ForEach(["Helvetica", "Helvetica-Bold", "Times-Roman", "Times-Bold", "Courier", "Georgia", "Avenir Next", "Menlo"]
+                            + PluginManager.shared.fonts, id: \.self) {
                         Text($0).tag($0)
                     }
                 }
@@ -239,7 +240,7 @@ struct StampPanel: View {
             } else {
                 ScrollView {
                     LazyVStack(spacing: 10) {
-                        ForEach(StampLibrary.builtIn + library.custom) { design in
+                        ForEach(StampLibrary.builtIn + PluginManager.shared.stamps + library.custom) { design in
                             StampCard(design: design, isSelected: controller.selectedStampID == design.id,
                                       isCustom: library.custom.contains(design)) {
                                 controller.selectedStampID = design.id
@@ -248,6 +249,9 @@ struct StampPanel: View {
                             }
                         }
                     }
+                    PluginOfferRow(pluginID: PluginID.businessStamps, title: "22 business stamps",
+                                   systemImage: "seal.fill",
+                                   reason: "Paid, Overdue, Shipped and other stamps come as a plugin.")
                 }
                 .frame(height: 520)
                 Text("Choose a stamp, then click the page to place it.")

@@ -1,0 +1,8 @@
+{
+  "id": "business-stamps",
+  "name": "Business Stamps",
+  "summary": "Paid, Overdue, Shipped, Verified and 18 more stamps for invoices and paperwork.",
+  "version": "1.0",
+  "kind": "stamps",
+  "systemImage": "seal.fill"
+}

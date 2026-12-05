@@ -1,0 +1,101 @@
+[
+  {
+    "id": "lined-wide",
+    "title": "Wide Ruled",
+    "systemImage": "line.3.horizontal",
+    "files": {
+      "letter": "lined-wide-letter.pdf",
+      "a4": "lined-wide-a4.pdf"
+    }
+  },
+  {
+    "id": "lined-college",
+    "title": "College Ruled",
+    "systemImage": "line.3.horizontal",
+    "files": {
+      "letter": "lined-college-letter.pdf",
+      "a4": "lined-college-a4.pdf"
+    }
+  },
+  {
+    "id": "lined-narrow",
+    "title": "Narrow Ruled",
+    "systemImage": "line.3.horizontal",
+    "files": {
+      "letter": "lined-narrow-letter.pdf",
+      "a4": "lined-narrow-a4.pdf"
+    }
+  },
+  {
+    "id": "grid-5mm",
+    "title": "Grid 5 mm",
+    "systemImage": "squareshape.split.3x3",
+    "files": {
+      "letter": "grid-5mm-letter.pdf",
+      "a4": "grid-5mm-a4.pdf"
+    }
+  },
+  {
+    "id": "grid-engineering",
+    "title": "Engineering Grid",
+    "systemImage": "squareshape.split.3x3",
+    "files": {
+      "letter": "grid-engineering-letter.pdf",
+      "a4": "grid-engineering-a4.pdf"
+    }
+  },
+  {
+    "id": "dots-5mm",
+    "title": "Dot Grid 5 mm",
+    "systemImage": "circle.grid.3x3",
+    "files": {
+      "letter": "dots-5mm-letter.pdf",
+      "a4": "dots-5mm-a4.pdf"
+    }
+  },
+  {
+    "id": "isometric",
+    "title": "Isometric",
+    "systemImage": "triangle",
+    "files": {
+      "letter": "isometric-letter.pdf",
+      "a4": "isometric-a4.pdf"
+    }
+  },
+  {
+    "id": "music",
+    "title": "Music Staff",
+    "systemImage": "music.note.list",
+    "files": {
+      "letter": "music-letter.pdf",
+      "a4": "music-a4.pdf"
+    }
+  },
+  {
+    "id": "cornell",
+    "title": "Cornell Notes",
+    "systemImage": "rectangle.split.2x1",
+    "files": {
+      "letter": "cornell-letter.pdf",
+      "a4": "cornell-a4.pdf"
+    }
+  },
+  {
+    "id": "checklist",
+    "title": "Checklist",
+    "systemImage": "checklist",
+    "files": {
+      "letter": "checklist-letter.pdf",
+      "a4": "checklist-a4.pdf"
+    }
+  },
+  {
+    "id": "storyboard",
+    "title": "Storyboard",
+    "systemImage": "rectangle.split.2x2",
+    "files": {
+      "letter": "storyboard-letter.pdf",
+      "a4": "storyboard-a4.pdf"
+    }
+  }
+]

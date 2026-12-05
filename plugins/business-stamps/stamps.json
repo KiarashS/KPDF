@@ -1,0 +1,178 @@
+[
+  {
+    "id": "business-paid",
+    "title": "PAID",
+    "colorHex": "#16A34A",
+    "shape": "stadium",
+    "filled": true,
+    "detail": "date"
+  },
+  {
+    "id": "business-unpaid",
+    "title": "UNPAID",
+    "colorHex": "#E5484D",
+    "shape": "stadium",
+    "filled": false,
+    "detail": "none"
+  },
+  {
+    "id": "business-invoice",
+    "title": "INVOICE",
+    "colorHex": "#3B82F6",
+    "shape": "banner",
+    "filled": false,
+    "detail": "date"
+  },
+  {
+    "id": "business-overdue",
+    "title": "OVERDUE",
+    "colorHex": "#E5484D",
+    "shape": "seal",
+    "filled": true,
+    "detail": "none"
+  },
+  {
+    "id": "business-urgent",
+    "title": "URGENT",
+    "colorHex": "#F97316",
+    "shape": "pill",
+    "filled": true,
+    "detail": "none"
+  },
+  {
+    "id": "business-accepted",
+    "title": "ACCEPTED",
+    "colorHex": "#16A34A",
+    "shape": "ticket",
+    "filled": false,
+    "detail": "authorAndDate"
+  },
+  {
+    "id": "business-rejected",
+    "title": "REJECTED",
+    "colorHex": "#E5484D",
+    "shape": "ticket",
+    "filled": false,
+    "detail": "authorAndDate"
+  },
+  {
+    "id": "business-pending",
+    "title": "PENDING",
+    "colorHex": "#EAB308",
+    "shape": "pill",
+    "filled": false,
+    "detail": "date"
+  },
+  {
+    "id": "business-on-hold",
+    "title": "ON HOLD",
+    "colorHex": "#F97316",
+    "shape": "pill",
+    "filled": false,
+    "detail": "none"
+  },
+  {
+    "id": "business-verified",
+    "title": "VERIFIED",
+    "colorHex": "#16A34A",
+    "shape": "seal",
+    "filled": false,
+    "detail": "author"
+  },
+  {
+    "id": "business-checked",
+    "title": "CHECKED",
+    "colorHex": "#06B6D4",
+    "shape": "stadium",
+    "filled": false,
+    "detail": "authorAndDate"
+  },
+  {
+    "id": "business-shipped",
+    "title": "SHIPPED",
+    "colorHex": "#3B82F6",
+    "shape": "banner",
+    "filled": true,
+    "detail": "date"
+  },
+  {
+    "id": "business-received-goods",
+    "title": "GOODS RECEIVED",
+    "colorHex": "#06B6D4",
+    "shape": "banner",
+    "filled": false,
+    "detail": "authorAndDate"
+  },
+  {
+    "id": "business-original",
+    "title": "ORIGINAL",
+    "colorHex": "#3B82F6",
+    "shape": "stadium",
+    "filled": true,
+    "detail": "none"
+  },
+  {
+    "id": "business-copy",
+    "title": "COPY",
+    "colorHex": "#64748B",
+    "shape": "stadium",
+    "filled": false,
+    "detail": "none"
+  },
+  {
+    "id": "business-cancelled",
+    "title": "CANCELLED",
+    "colorHex": "#E5484D",
+    "shape": "pill",
+    "filled": true,
+    "detail": "date"
+  },
+  {
+    "id": "business-expired",
+    "title": "EXPIRED",
+    "colorHex": "#64748B",
+    "shape": "pill",
+    "filled": true,
+    "detail": "none"
+  },
+  {
+    "id": "business-top-secret",
+    "title": "TOP SECRET",
+    "colorHex": "#E5484D",
+    "shape": "ticket",
+    "filled": true,
+    "detail": "none"
+  },
+  {
+    "id": "business-internal",
+    "title": "INTERNAL USE ONLY",
+    "colorHex": "#8B5CF6",
+    "shape": "pill",
+    "filled": false,
+    "detail": "none"
+  },
+  {
+    "id": "business-as-is",
+    "title": "AS IS",
+    "colorHex": "#64748B",
+    "shape": "seal",
+    "filled": false,
+    "detail": "none"
+  },
+  {
+    "id": "business-sample",
+    "title": "SAMPLE",
+    "colorHex": "#8B5CF6",
+    "shape": "seal",
+    "filled": true,
+    "detail": "none"
+  },
+  {
+    "id": "business-entered",
+    "title": "ENTERED",
+    "colorHex": "#3B82F6",
+    "shape": "tagRight",
+    "filled": false,
+    "detail": "date"
+  }
+]

@@ -19,6 +19,7 @@ struct SignatureCreatorSheet: View {
     @State private var fontName = SignatureStore.scriptFonts[0]
     @State private var imageData: Data?
     @State private var color = Color(red: 0.1, green: 0.1, blue: 0.55)
+    @State private var plugins = PluginManager.shared
     @Environment(\.dismiss) private var dismiss
 
     private var canSave: Bool {
@@ -54,7 +55,7 @@ struct SignatureCreatorSheet: View {
                     VStack(alignment: .leading) {
                         TextField("Your name", text: $typed)
                         Picker("Style", selection: $fontName) {
-                            ForEach(SignatureStore.scriptFonts.filter { NSFont(name: $0, size: 12) != nil }, id: \.self) { font in
+                            ForEach(SignatureStore.scriptFonts.filter { NSFont(name: $0, size: 12) != nil } + plugins.fonts, id: \.self) { font in
                                 Text(typed.isEmpty ? font : typed).font(.custom(font, size: 18)).tag(font)
                             }
                         }
@@ -63,6 +64,14 @@ struct SignatureCreatorSheet: View {
                             .foregroundStyle(color)
                             .frame(maxWidth: .infinity, minHeight: 90)
                             .background(Color.white, in: RoundedRectangle(cornerRadius: 8))
+                        PluginOfferRow(pluginID: PluginID.signatureFonts, title: "Eleven more handwriting styles",
+                                       systemImage: "signature",
+                                       reason: "Typed signatures can use extra handwriting fonts.")
+                    }
+                    .task {
+                        if Preferences.autoDownloadPlugins, !plugins.isInstalled(PluginID.signatureFonts) {
+                            await plugins.ensure(PluginID.signatureFonts, reason: "Typed signatures can use extra handwriting fonts.")
+                        }
                     }
                 case .image:
                     VStack {

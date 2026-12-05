@@ -281,7 +281,7 @@ final class StampLibrary {
     }
 
     func stamp(id: String) -> StampDesign? {
-        Self.builtIn.first { $0.id == id } ?? custom.first { $0.id == id }
+        Self.builtIn.first { $0.id == id } ?? PluginManager.shared.stamps.first { $0.id == id } ?? custom.first { $0.id == id }
     }
 
     func add(_ design: StampDesign) {

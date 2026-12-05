@@ -18,6 +18,8 @@ struct SettingsView: View {
                 .tabItem { Label("Commenting", systemImage: "text.bubble") }
             MeasuringSettings()
                 .tabItem { Label("Measuring", systemImage: "ruler") }
+            PluginSettings()
+                .tabItem { Label("Plugins", systemImage: "puzzlepiece.extension") }
         }
         .frame(width: 640, height: 600)
         .tint(Brand.accent)
@@ -25,7 +27,7 @@ struct SettingsView: View {
 }
 
 /// Settings pages share this look: grouped rows that scroll.
-private struct SettingsPage<Content: View>: View {
+struct SettingsPage<Content: View>: View {
     @ViewBuilder var content: Content
 
     var body: some View {
