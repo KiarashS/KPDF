@@ -34,6 +34,7 @@ final class PDFFileDocument: ReferenceFileDocument {
     init(pdf: PDFDocument, data: Data?) {
         self.pdf = pdf
         originalData = data
+        adoptAttachments()
     }
 
     init(configuration: ReadConfiguration) throws {
@@ -43,6 +44,15 @@ final class PDFFileDocument: ReferenceFileDocument {
         }
         pdf = document
         originalData = data
+        adoptAttachments()
+    }
+
+    /// Loads the file's attachments so they can be edited and written back.
+    /// Encrypted files are read once they are unlocked.
+    func adoptAttachments(password: String? = nil) {
+        guard let originalData, !pdf.isLocked else { return }
+        let files = AttachmentReader.adopt(pdf, data: originalData, password: password)
+        if !files.isEmpty { exportOptions.documentAttachments = files }
     }
 
     func snapshot(contentType: UTType) throws -> Data {

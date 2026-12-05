@@ -253,6 +253,7 @@ extension EditorController: Identifiable {
         let data = try fileDocument.snapshot(contentType: .pdf)
         if Preferences.backupOnSave { Backups.keepCopy(of: url) }
         try data.write(to: url, options: .atomic)
+        warnIfAttachmentsDropped(in: data)
         fileURL = url
         savedChangeCount = changeCount
         NSDocumentController.shared.noteNewRecentDocumentURL(url)

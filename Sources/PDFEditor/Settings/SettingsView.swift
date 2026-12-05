@@ -493,6 +493,8 @@ struct CommentingSettings: View {
     @AppStorage(PrefKey.textIndicators) private var textIndicators = true
     @AppStorage(PrefKey.keepToolSelected) private var keepToolSelected = true
     @AppStorage(PrefKey.openToolProperties) private var openToolProperties = true
+    @AppStorage(PrefKey.attachIcon) private var attachIcon = AttachmentIcon.pushPin.rawValue
+    @AppStorage(PrefKey.openAttachmentsWarning) private var openAttachmentsWarning = true
 
     var body: some View {
         SettingsPage {
@@ -518,6 +520,19 @@ struct CommentingSettings: View {
                 .pickerStyle(.radioGroup)
                 Toggle(isOn: $openToolProperties) {
                     SettingLabel(title: "Open a tool's properties when choosing it", systemImage: "slider.horizontal.3", color: .teal)
+                }
+            }
+            Section("File attachments") {
+                Picker(selection: $attachIcon) {
+                    ForEach(AttachmentIcon.allCases) { icon in
+                        Label(icon.title, systemImage: icon.systemImage).tag(icon.rawValue)
+                    }
+                } label: {
+                    SettingLabel(title: "Default icon", systemImage: "paperclip", color: .blue)
+                }
+                Toggle(isOn: $openAttachmentsWarning) {
+                    SettingLabel(title: "Ask before opening attached files", systemImage: "exclamationmark.shield", color: .red,
+                                 detail: "Files inside a PDF can come from anyone. KPDF asks before handing one to another app.")
                 }
             }
         }

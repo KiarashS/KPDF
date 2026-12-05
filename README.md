@@ -46,6 +46,8 @@ KPDF opens to Home, not an Open panel. PDFs open as tabs in the title bar next t
 - Standard stamps (Approved, Confidential, Draft, ...) and custom text or date stamps
 - Signatures: draw, type in a script font, or import an image; saved in Application Support and placed with one click
 - Distance measurement in pt, in, cm or mm with a drawing scale
+- Attach File: click a spot on a page to pin one or more files there, with a push pin, paperclip, graph or tag icon in any color and opacity. Double-click to open the file (KPDF asks first and quarantines the copy), and use the inspector to save it, replace it or edit its description
+- The Attachments sidebar lists files attached to the whole document and to pages; drop files on it to attach them to the document, and save them all to a folder at once
 - Select, move, resize (handles, Shift keeps aspect), nudge with arrow keys, duplicate, delete, undo/redo everything
 - Flatten annotations into the page
 
@@ -90,7 +92,7 @@ KPDF > Settings has tabs along the top:
 - General: appearance (Light, Dark, Auto, Mint Green, Starry Blue), glass style (Clear, Frosted, Tinted), interface size, default PDF app, menu bar extra, quitting with the window, Home after the last tab, reopening the last session's tabs, removing missing files from Recent, right-drag area capture (copy, save, or OCR the area), update checks against GitHub Releases, and resetting all settings
 - View: single or two-page layout, continuous scrolling, cover page, reading theme, page gaps and shadows, opening zoom, what 100% means (screen points or printed size), and the mode, pointer and sidebar a document opens with; the page navigation bar and tool names in toolbars
 - Documents: high performance mode, resuming at the last page, backups of the previous version on save, paper size for new PDFs, alignment snapping while moving annotations (Option moves freely), and redaction defaults
-- Commenting: author name, indicators on comments with notes, and whether tools stay selected after use (double-click a tool to keep it when they don't)
+- Commenting: author name, indicators on comments with notes, whether tools stay selected after use (double-click a tool to keep it when they don't), the default attachment icon, and whether KPDF asks before opening an attached file
 - Measuring: orthographic lines, a live measurement panel, snapping to endpoints, midpoints, paths and intersections, scale ratio, precision and labels
 
 ## How text editing works
@@ -98,6 +100,10 @@ KPDF > Settings has tabs along the top:
 PDFKit has no API for rewriting a page's content stream, so "Edit Text" works in two steps. While you edit, the change is an overlay that covers the original line with a sampled background color and draws the new text on top; you can move it or edit it again. When the document is saved, the overlay is drawn into the page content as real, searchable text. The original glyphs are still in the page's content stream underneath the cover, so copying text from that region can return both versions. For removing text so that it cannot be recovered, use redaction instead.
 
 Images placed with Add Image and image signatures work the same way: they are movable overlays during editing and become page content when saved.
+
+## How attachments are saved
+
+PDFKit reads file attachment annotations but cannot write the files inside them, and it has no API for the document's EmbeddedFiles list. KPDF reads both with Core Graphics when a file opens and keeps them in its own model. On save, PDFKit writes the document without them, and then `AttachmentEmbedder` appends an incremental update to that output: compressed EmbeddedFile streams, file specifications, FileAttachment annotations with drawn icons, and a new cross-reference section (a table or a stream, matching the file) that points back at the old one. The bytes PDFKit wrote are left untouched.
 
 ## Project layout
 
@@ -119,4 +125,5 @@ KPDF runs in one main window, like UPDF: a tab strip in the title bar holds Home
 
 - Certificate-based digital signatures (PDFKit cannot create them); signatures here are visual
 - Reflowing paragraphs when edited text is longer than the original line
-- File attachment annotations and PDF/A export
+- PDF/A export
+- Keeping attachments in a password-protected file: KPDF encrypts through PDFKit, which can drop them, and warns after saving if it did

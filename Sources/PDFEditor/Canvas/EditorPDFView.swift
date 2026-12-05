@@ -262,7 +262,9 @@ final class EditorPDFView: PDFView {
             } else if let annotation = selectableAnnotation(at: viewPoint), let annotationPage = annotation.page {
                 controller.selectedAnnotation = annotation
                 if event.clickCount >= 2 {
-                    if let replacement = annotation as? TextReplacementAnnotation {
+                    if let attachment = annotation as? FileAttachmentAnnotation {
+                        controller.openAttachment(attachment.file)
+                    } else if let replacement = annotation as? TextReplacementAnnotation {
                         controller.beginTextEdit(at: CGPoint(x: replacement.bounds.midX, y: replacement.bounds.midY), on: annotationPage)
                     } else {
                         controller.beginEditing(annotation)

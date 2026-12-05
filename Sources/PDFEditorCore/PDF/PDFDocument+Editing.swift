@@ -113,6 +113,7 @@ extension PDFAnnotation {
     /// A short label for lists, e.g. "Highlight" or "Text Field".
     public var displayName: String {
         if let overlay = self as? OverlayAnnotation { return overlay.overlayKindName }
+        if self is FileAttachmentAnnotation || subtypeName == "FileAttachment" { return "File Attachment" }
         if isSubtype(.widget) {
             switch widgetFieldType {
             case .text: return "Text Field"

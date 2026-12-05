@@ -37,7 +37,7 @@ enum EditorMode: String, CaseIterable, Identifiable {
             return [.select, .highlight, .underline, .strikeout, .squiggly, .insertText, .replaceText,
                     .textComment, .textBox, .textCallout, .note, .pen, .highlighterPen, .eraser,
                     .rectangle, .oval, .line, .arrow, .polygon, .cloud, .polyline,
-                    .measure, .perimeter, .area, .sticker, .stamp, .signature]
+                    .measure, .perimeter, .area, .attachFile, .sticker, .stamp, .signature]
         case .edit: return [.select, .editText, .addText, .addImage, .link, .crop]
         case .pages: return []
         case .forms: return [.select, .textField, .multilineText, .checkbox, .radioButton, .comboBox, .listBox, .pushButton, .dateField, .signatureField]
@@ -75,6 +75,7 @@ enum Tool: String, CaseIterable, Identifiable {
     case editText, addText, addImage, link, crop
     case textField, multilineText, checkbox, radioButton, comboBox, listBox, pushButton, dateField, signatureField
     case redactArea, redactText, redact
+    case attachFile
 
     var id: String { rawValue }
 
@@ -125,6 +126,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .redactArea: return "Mark Area"
         case .redactText: return "Mark Text"
         case .redact: return "Redact Text & Images"
+        case .attachFile: return "Attach File"
         }
     }
 
@@ -175,6 +177,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .redactArea: return "rectangle.dashed"
         case .redactText: return "text.badge.xmark"
         case .redact: return "rectangle.dashed.badge.record"
+        case .attachFile: return "paperclip"
         }
     }
 
@@ -186,7 +189,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .redact: return .textOrArea
         case .polygon, .polyline, .perimeter, .area: return .polyline
         case .textCallout: return .line
-        case .insertText: return .click
+        case .insertText, .attachFile: return .click
         case .pen, .highlighterPen: return .ink
         case .line, .arrow, .measure: return .line
         case .eraser, .note, .editText: return .click
@@ -252,7 +255,7 @@ enum ReadingTheme: String, CaseIterable, Identifiable {
 }
 
 enum SidebarTab: String, CaseIterable, Identifiable {
-    case thumbnails, outline, annotations, search, redact
+    case thumbnails, outline, annotations, attachments, search, redact
 
     var id: String { rawValue }
 
@@ -261,6 +264,7 @@ enum SidebarTab: String, CaseIterable, Identifiable {
         case .thumbnails: return "Pages"
         case .outline: return "Bookmarks"
         case .annotations: return "Comments"
+        case .attachments: return "Attachments"
         case .search: return "Search"
         case .redact: return "Redact"
         }
@@ -271,6 +275,7 @@ enum SidebarTab: String, CaseIterable, Identifiable {
         case .thumbnails: return "rectangle.grid.1x2"
         case .outline: return "bookmark"
         case .annotations: return "text.bubble"
+        case .attachments: return "paperclip"
         case .search: return "magnifyingglass"
         case .redact: return "text.magnifyingglass"
         }
@@ -299,7 +304,7 @@ extension EditorMode {
             return [[.highlight, .strikeout, .underline, .squiggly, .insertText, .replaceText],
                     [.textComment, .textBox, .textCallout], [.note], [.pen, .highlighterPen, .eraser],
                     [.rectangle, .oval, .line, .arrow, .polygon, .cloud, .polyline],
-                    [.measure, .perimeter, .area], [.sticker], [.stamp], [.signature]]
+                    [.measure, .perimeter, .area], [.attachFile], [.sticker], [.stamp], [.signature]]
         case .edit:
             return [[.editText], [.addText], [.addImage], [.link], [.crop]]
         case .forms:

@@ -36,6 +36,9 @@ public struct SecuritySettings: Equatable, Sendable {
 /// Options applied when writing the final file.
 public struct ExportOptions: Equatable {
     public var security = SecuritySettings()
+    /// Files attached to the document as a whole. Nil leaves the file's own
+    /// attachments to PDFKit; an empty list removes them.
+    public var documentAttachments: [EmbeddedFile]?
     /// Burn all annotations into the page content.
     public var flattenAnnotations = false
     /// Re-encode images as JPEG.
@@ -72,6 +75,30 @@ public enum DocumentExporter {
     /// applying `options`. The live document is left as it was.
     public static func export(_ document: PDFDocument, options: ExportOptions = ExportOptions()) throws -> Data {
         guard !document.isLocked else { throw ExportError.locked }
+        // PDFKit can't write file attachments, so they are appended afterwards.
+        let detached = detachAttachments(from: document)
+        defer { detached.restore() }
+        guard !detached.attachments.isEmpty || options.documentAttachments != nil else {
+            return try serialize(document, options: options)
+        }
+        var plain = options
+        plain.security = SecuritySettings()
+        var data = try serialize(document, options: plain)
+        data = try AttachmentEmbedder.embed(into: data, documentFiles: options.documentAttachments ?? [],
+                                            pageAttachments: detached.attachments)
+        if options.security.isEncrypted {
+            // Encrypt last; PDFKit rewrites the file, and may not keep the attachments.
+            guard let reopened = PDFDocument(data: data),
+                  let encrypted = reopened.data(withOptions: options.security.writeOptions()) else {
+                throw ExportError.serializationFailed
+            }
+            data = encrypted
+        }
+        return data
+    }
+
+    /// Writes the document with PDFKit, burning overlay annotations into page content.
+    static func serialize(_ document: PDFDocument, options: ExportOptions) throws -> Data {
 
         var overlaysByPage: [Int: [OverlayAnnotation]] = [:]
         for index in 0..<document.pageCount {

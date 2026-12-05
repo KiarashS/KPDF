@@ -82,6 +82,8 @@ struct AnnotationInspector: View {
                     Text("Images are merged into the page when the document is saved.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
+            } else if let attachment = annotation as? FileAttachmentAnnotation {
+                AttachmentInspectorSections(controller: controller, annotation: attachment)
             } else if annotation.isSubtype(.widget) {
                 widgetSection
             } else if annotation.isSubtype(.link) {

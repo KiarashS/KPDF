@@ -46,6 +46,9 @@ enum PrefKey {
     static let textIndicators = "comment.textIndicators"
     static let keepToolSelected = "comment.keepToolSelected"
     static let openToolProperties = "comment.openToolProperties"
+    static let attachIcon = "comment.attachIcon"
+    static let attachColor = "comment.attachColor"
+    static let openAttachmentsWarning = "comment.openAttachmentsWarning"
     // Measuring
     static let orthographic = "measure.orthographic"
     static let measureInfo = "measure.infoWindow"
@@ -185,7 +188,7 @@ enum ActualSize: String, CaseIterable, Identifiable {
 }
 
 enum DefaultPane: String, CaseIterable, Identifiable {
-    case thumbnails, outline, annotations, search, hidden
+    case thumbnails, outline, annotations, attachments, search, hidden
 
     var id: String { rawValue }
 
@@ -194,6 +197,7 @@ enum DefaultPane: String, CaseIterable, Identifiable {
         case .thumbnails: return "Thumbnails"
         case .outline: return "Bookmarks"
         case .annotations: return "Comments"
+        case .attachments: return "Attachments"
         case .search: return "Search"
         case .hidden: return "Hidden"
         }
@@ -204,6 +208,7 @@ enum DefaultPane: String, CaseIterable, Identifiable {
         case .thumbnails: return .thumbnails
         case .outline: return .outline
         case .annotations: return .annotations
+        case .attachments: return .attachments
         case .search: return .search
         case .hidden: return nil
         }
@@ -253,6 +258,9 @@ enum Preferences {
             PrefKey.defaultCursor: Tool.select.rawValue,
             PrefKey.defaultPane: DefaultPane.thumbnails.rawValue,
             PrefKey.showStatusBar: true,
+            PrefKey.attachIcon: AttachmentIcon.pushPin.rawValue,
+            PrefKey.attachColor: "#2F6BFF",
+            PrefKey.openAttachmentsWarning: true,
             PrefKey.toolLabels: ToolLabels.automatic.rawValue,
             PrefKey.highPerformance: false,
             PrefKey.resumeReading: true,

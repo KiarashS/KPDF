@@ -20,6 +20,8 @@ struct ToolPropertiesView: View {
                 SignaturePanel(controller: controller)
             case .redact:
                 RedactPropertiesPanel(controller: controller)
+            case .attachFile:
+                AttachFilePanel(controller: controller)
             default:
                 VStack(alignment: .leading, spacing: 14) {
                     Text(tool.title).font(.system(size: 13, weight: .semibold))

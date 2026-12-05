@@ -145,6 +145,14 @@ final class EditorController {
     /// Results of Find Text & Redact, and which of them are checked.
     var redactMatches: [RedactionMatch] = []
     var redactChecked: Set<UUID> = []
+    /// Icon, color and opacity for new file attachments.
+    var attachIcon = AttachmentIcon(rawValue: UserDefaults.standard.string(forKey: PrefKey.attachIcon) ?? "") ?? .pushPin
+    var attachColorHex = UserDefaults.standard.string(forKey: PrefKey.attachColor) ?? "#2F6BFF"
+    var attachOpacity: CGFloat = 1
+    /// Files attached to the document as a whole, written when it is saved.
+    var documentFiles: [EmbeddedFile] = [] {
+        didSet { fileDocument.exportOptions.documentAttachments = documentFiles }
+    }
     var measureUnit: AnnotationFactory.MeasureUnit = .millimeters
     var measureScale: CGFloat = 1
     var isSpeaking = false
@@ -163,6 +171,7 @@ final class EditorController {
         self.fileURL = fileURL
         pageCount = fileDocument.pdf.pageCount
         isLocked = fileDocument.pdf.isLocked
+        if let files = fileDocument.exportOptions.documentAttachments { documentFiles = files }
         AnnotationFactory.authorName = Preferences.authorName
         applyOpeningPreferences()
     }
@@ -314,6 +323,8 @@ final class EditorController {
         if document.isEncrypted {
             fileDocument.exportOptions.security.openPassword = password
         }
+        fileDocument.adoptAttachments(password: password)
+        if let files = fileDocument.exportOptions.documentAttachments { documentFiles = files }
         documentChanged()
         return true
     }

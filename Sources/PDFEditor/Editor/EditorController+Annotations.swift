@@ -25,6 +25,9 @@ struct AnnotationSnapshot {
     var replacementFont: NSFont?
     var replacementColor: NSColor?
     var coverColor: NSColor?
+    var attachedFile: EmbeddedFile?
+    var attachmentIcon: AttachmentIcon?
+    var attachmentOpacity: CGFloat?
 
     init(_ annotation: PDFAnnotation) {
         bounds = annotation.bounds
@@ -50,6 +53,11 @@ struct AnnotationSnapshot {
             replacementFont = text.textFont
             replacementColor = text.textColor
             coverColor = text.coverColor
+        }
+        if let attachment = annotation as? FileAttachmentAnnotation {
+            attachedFile = attachment.file
+            attachmentIcon = attachment.icon
+            attachmentOpacity = attachment.iconOpacity
         }
     }
 
@@ -83,6 +91,11 @@ struct AnnotationSnapshot {
             text.textFont = replacementFont ?? text.textFont
             text.textColor = replacementColor ?? text.textColor
             text.coverColor = coverColor ?? text.coverColor
+        }
+        if let attachment = annotation as? FileAttachmentAnnotation {
+            attachment.file = attachedFile ?? attachment.file
+            attachment.icon = attachmentIcon ?? attachment.icon
+            attachment.iconOpacity = attachmentOpacity ?? attachment.iconOpacity
         }
     }
 }
@@ -163,14 +176,24 @@ extension EditorController {
     }
 
     func duplicateSelectedAnnotation() {
-        guard let annotation = selectedAnnotation, let page = annotation.page,
-              let copy = annotation.copy() as? PDFAnnotation else { return }
+        guard let annotation = selectedAnnotation, let page = annotation.page else { return }
         if let image = annotation as? ImageOverlayAnnotation {
             let duplicate = ImageOverlayAnnotation(image: image.image, bounds: image.bounds.offsetBy(dx: 12, dy: -12))
             duplicate.imageOpacity = image.imageOpacity
             add([duplicate], to: page, actionName: "Duplicate")
             return
         }
+        if let attachment = annotation as? FileAttachmentAnnotation {
+            let file = attachment.file
+            let duplicate = FileAttachmentAnnotation(file: EmbeddedFile(name: file.name, data: file.data,
+                                                                        description: file.description, modified: file.modified),
+                                                     icon: attachment.icon, color: attachment.color,
+                                                     bounds: attachment.bounds.offsetBy(dx: 12, dy: -12))
+            duplicate.iconOpacity = attachment.iconOpacity
+            add([duplicate], to: page, actionName: "Duplicate")
+            return
+        }
+        guard let copy = annotation.copy() as? PDFAnnotation else { return }
         copy.bounds = annotation.bounds.offsetBy(dx: 12, dy: -12)
         add([copy], to: page, actionName: "Duplicate")
     }
@@ -368,6 +391,8 @@ extension EditorController {
             caret.contents = "Insert: "
             add([caret], to: page, actionName: "Insert Text")
             beginEditing(caret)
+        case .attachFile:
+            attachFiles(at: point, on: page)
         default:
             break
         }
