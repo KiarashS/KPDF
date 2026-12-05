@@ -6,7 +6,7 @@ Requires macOS 15 Sequoia or later; the Liquid Glass interface appears on macOS 
 
 ## Download
 
-Every push to `main` builds the app, runs the tests and publishes a disk image on the [Releases](https://github.com/KiarashS/pdf-editor/releases) page, versioned `1.0.<build number>`. Open the .dmg and drag KPDF to Applications. The build is ad-hoc signed and not notarized, so the first time you open it, right-click the app and choose Open (or run `xattr -dr com.apple.quarantine "/Applications/KPDF.app"`).
+Every push to `main` builds the app, runs the tests and publishes a disk image on the [Releases](https://github.com/KiarashS/KPDF/releases) page, versioned `1.0.<build number>`. Open the .dmg and drag KPDF to Applications. The build is ad-hoc signed and not notarized, so the first time you open it, right-click the app and choose Open (or run `xattr -dr com.apple.quarantine "/Applications/KPDF.app"`).
 
 ## Building
 

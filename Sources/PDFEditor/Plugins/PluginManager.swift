@@ -72,7 +72,7 @@ enum PluginError: LocalizedError {
 @Observable
 final class PluginManager {
     static let shared = PluginManager()
-    static let baseURL = URL(string: "https://raw.githubusercontent.com/KiarashS/pdf-editor/main/plugins/")!
+    static let baseURL = URL(string: "https://raw.githubusercontent.com/KiarashS/KPDF/main/plugins/")!
 
     enum Status: Equatable {
         case notInstalled, installing(Double), installed, updateAvailable

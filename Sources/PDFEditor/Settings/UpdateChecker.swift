@@ -6,7 +6,7 @@ import Observation
 @Observable
 final class UpdateChecker {
     static let shared = UpdateChecker()
-    static let releasesAPI = URL(string: "https://api.github.com/repos/KiarashS/pdf-editor/releases/latest")!
+    static let releasesAPI = URL(string: "https://api.github.com/repos/KiarashS/KPDF/releases/latest")!
 
     enum Status: Equatable {
         case idle, checking, upToDate
