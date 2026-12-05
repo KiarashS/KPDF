@@ -21,6 +21,7 @@ echo "Updating a 1.0.1 copy in $TARGET to $EXPECTED"
 
 pkill -x KPDF 2>/dev/null || true
 KPDF_GITHUB_TOKEN="${GH_TOKEN:-}" "$TARGET/Contents/MacOS/KPDF" -KPDFInstallUpdateNow YES > "$WORK/update.log" 2>&1 &
+OLD_PID=$!
 
 UPDATES="$HOME/Library/Caches/KPDF/Updates"
 cleanup_check() {
@@ -43,10 +44,17 @@ cleanup_check() {
   echo "Cleaned up: no download folder, no mounted disk image, no old app."
 }
 
+# A process that has exited but isn't reaped yet (a zombie) doesn't count.
+running() { ps -o stat= -p "$1" 2>/dev/null | grep -q '^[^Z]'; }
+
 version() { /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$TARGET/Contents/Info.plist" 2>/dev/null || echo missing; }
 for _ in $(seq 1 180); do
-  if [ "$(version)" = "$EXPECTED" ] && pgrep -f "$TARGET/Contents/MacOS/KPDF" >/dev/null; then
-    echo "Updated to $(version) and relaunched."
+  # Done when the new version is on disk, the old process has quit, and a
+  # new process runs from the same path (the relaunch).
+  NEW_PID="$(pgrep -f "$TARGET/Contents/MacOS/KPDF" | grep -vx "$OLD_PID" | head -1 || true)"
+  if [ "$(version)" = "$EXPECTED" ] && ! running "$OLD_PID" && [ -n "$NEW_PID" ]; then
+    echo "Updated to $(version); the old process ($OLD_PID) quit and the new version started ($NEW_PID)."
+    sleep 2
     cat "$WORK/update.log"
     pkill -f "$TARGET/Contents/MacOS/KPDF" || true
     cleanup_check
