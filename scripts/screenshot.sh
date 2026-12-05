@@ -48,3 +48,7 @@ quit_app
 open -n "$APP"
 capture home
 quit_app
+
+# A plain PDFView showing the same file, for comparison with KPDF's canvas.
+swiftc -O scripts/pdfview-probe.swift -o "$(dirname "$FINDER")/probe" && \
+  "$(dirname "$FINDER")/probe" "$PWD/docs/sample.pdf" "$OUT/probe.png" || echo "probe failed"
