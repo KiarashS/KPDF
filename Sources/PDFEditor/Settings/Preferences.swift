@@ -18,6 +18,9 @@ enum PrefKey {
     static let rightDragCapture = "general.rightDragCapture"
     static let checkForUpdates = "general.checkForUpdates"
     static let lastUpdateCheck = "general.lastUpdateCheck"
+    static let updateFrequency = "general.updateFrequency"
+    static let installUpdates = "general.installUpdates"
+    static let skippedUpdate = "general.skippedUpdate"
     // View
     static let pageLayout = "view.pageLayout"
     static let continuousScroll = "view.continuousScroll"
@@ -247,6 +250,8 @@ enum Preferences {
             PrefKey.pruneMissingRecents: false,
             PrefKey.rightDragCapture: true,
             PrefKey.checkForUpdates: true,
+            PrefKey.updateFrequency: UpdateFrequency.daily.rawValue,
+            PrefKey.installUpdates: false,
             PrefKey.pageLayout: PageLayout.single.rawValue,
             PrefKey.continuousScroll: true,
             PrefKey.coverPage: false,
@@ -299,6 +304,10 @@ enum Preferences {
     static var pruneMissingRecents: Bool { store.bool(forKey: PrefKey.pruneMissingRecents) }
     static var rightDragCapture: Bool { store.bool(forKey: PrefKey.rightDragCapture) }
     static var checkForUpdates: Bool { store.bool(forKey: PrefKey.checkForUpdates) }
+    static var updateFrequency: UpdateFrequency {
+        UpdateFrequency(rawValue: store.string(forKey: PrefKey.updateFrequency) ?? "") ?? .daily
+    }
+    static var installUpdates: Bool { store.bool(forKey: PrefKey.installUpdates) }
 
     // View
     static var pageLayout: PageLayout { PageLayout(rawValue: store.string(forKey: PrefKey.pageLayout) ?? "") ?? .single }

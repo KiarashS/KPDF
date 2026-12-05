@@ -17,7 +17,10 @@ struct KPDFApp: App {
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1280, height: 840)
         .defaultLaunchBehavior(.presented)
-        .commands { EditorCommands() }
+        .commands {
+            UpdateCommands()
+            EditorCommands()
+        }
 
         Window("Batch Processing", id: WindowID.batch) {
             BatchView()
@@ -71,8 +74,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Preferences.apply()
         if Preferences.pruneMissingRecents { LibraryStore.shared.removeMissingFiles() }
         if Preferences.restoreSession { SessionStore.restore() }
-        UpdateChecker.shared.checkIfDue()
+        UpdateChecker.shared.start()
         PluginManager.shared.start()
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        UpdateChecker.shared.installPendingUpdate()
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
@@ -470,6 +477,7 @@ struct MenuBarContent: View {
             }
         }
         Divider()
+        UpdateMenuButton()
         SettingsLink { Label("Settings…", systemImage: "gearshape") }
         Button("Quit KPDF", systemImage: "power") { NSApp.terminate(nil) }
             .keyboardShortcut("q")

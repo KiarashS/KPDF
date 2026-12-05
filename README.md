@@ -34,6 +34,8 @@ The screenshots come from the latest CI build: after the tests pass, CI launches
 
 Every push to `main` builds the app, runs the tests and publishes a disk image on the [Releases](https://github.com/KiarashS/KPDF/releases) page, versioned `1.0.<build number>`. Open the .dmg and drag KPDF to Applications. The build is ad-hoc signed and not notarized, so the first time you open it, right-click the app and choose Open (or run `xattr -dr com.apple.quarantine "/Applications/KPDF.app"`).
 
+After that, KPDF updates itself. KPDF > Check for Updates… (also in the menu bar extra and in Settings > General) asks GitHub for the latest release and shows its notes. Choose Install and Restart, and KPDF downloads the disk image, checks it against the SHA-256 checksum GitHub lists for it, verifies the app's code signature, and replaces itself when it quits. Automatic checks run daily, weekly or monthly. With "Download and install updates automatically" on, new versions download in the background and install the next time you quit. KPDF can replace itself only from a folder you can write to, such as Applications. When it runs from the disk image, it opens the download page instead.
+
 ## Building
 
 ```sh
@@ -117,7 +119,7 @@ The toolbar follows UPDF's order, and tools in a group share one button with a d
 
 ### Settings
 KPDF > Settings has tabs along the top:
-- General: appearance (Light, Dark, Auto, Mint Green, Starry Blue), glass style (Clear, Frosted, Tinted), interface size, default PDF app, menu bar extra, quitting with the window, Home after the last tab, reopening the last session's tabs, removing missing files from Recent, right-drag area capture (copy, save, or OCR the area), update checks against GitHub Releases, and resetting all settings
+- General: appearance (Light, Dark, Auto, Mint Green, Starry Blue), glass style (Clear, Frosted, Tinted), interface size, default PDF app, menu bar extra, quitting with the window, Home after the last tab, reopening the last session's tabs, removing missing files from Recent, right-drag area capture (copy, save, or OCR the area), update checks (manual, or automatic daily, weekly or monthly, with optional background download and install on quit), and resetting all settings
 - View: single or two-page layout, continuous scrolling, cover page, reading theme, page gaps and shadows, opening zoom, what 100% means (screen points or printed size), and the mode, pointer and sidebar a document opens with; the page navigation bar and tool names in toolbars
 - Documents: high performance mode, resuming at the last page, backups of the previous version on save, paper size for new PDFs, alignment snapping while moving annotations (Option moves freely), and redaction defaults
 - Commenting: author name, indicators on comments with notes, whether tools stay selected after use (double-click a tool to keep it when they don't), the default attachment icon, and whether KPDF asks before opening an attached file

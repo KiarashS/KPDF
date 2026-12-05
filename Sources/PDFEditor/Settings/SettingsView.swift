@@ -74,6 +74,8 @@ struct GeneralSettings: View {
     @AppStorage(PrefKey.pruneMissingRecents) private var pruneMissingRecents = false
     @AppStorage(PrefKey.rightDragCapture) private var rightDragCapture = true
     @AppStorage(PrefKey.checkForUpdates) private var checkForUpdates = true
+    @AppStorage(PrefKey.updateFrequency) private var updateFrequency = UpdateFrequency.daily
+    @AppStorage(PrefKey.installUpdates) private var installUpdates = false
     @State private var updates = UpdateChecker.shared
     @State private var defaultAppMessage: String?
 
@@ -137,17 +139,35 @@ struct GeneralSettings: View {
                 }
             }
 
-            Section("Updates") {
-                Toggle(isOn: $checkForUpdates) {
-                    SettingLabel(title: "Check for updates automatically", systemImage: "arrow.triangle.2.circlepath", color: .blue,
-                                 detail: "Version \(updates.currentVersion)")
-                }
+            Section {
                 LabeledContent {
-                    Button("Check Now") { Task { await updates.check() } }
-                        .disabled(updates.status == .checking)
+                    HStack(spacing: 8) {
+                        if updates.isBusy { ProgressView().controlSize(.small) }
+                        updateButton
+                    }
                 } label: {
-                    updateStatus
+                    SettingLabel(title: "KPDF \(updates.currentVersion)", systemImage: "app.badge", color: Brand.accent,
+                                 detail: updateStatus)
                 }
+                Toggle(isOn: $checkForUpdates) {
+                    SettingLabel(title: "Automatically check for updates", systemImage: "arrow.triangle.2.circlepath", color: .blue,
+                                 detail: "KPDF looks for new releases on GitHub.")
+                }
+                Picker(selection: $updateFrequency) {
+                    ForEach(UpdateFrequency.allCases) { Text($0.title).tag($0) }
+                } label: {
+                    SettingLabel(title: "Check", systemImage: "calendar", color: .orange)
+                }
+                .disabled(!checkForUpdates)
+                Toggle(isOn: $installUpdates) {
+                    SettingLabel(title: "Download and install updates automatically", systemImage: "arrow.down.app", color: .green,
+                                 detail: updates.canInstallInPlace
+                                    ? "New versions download in the background and install when you quit KPDF."
+                                    : "Move KPDF to the Applications folder to install updates from inside the app.")
+                }
+                .disabled(!checkForUpdates || !updates.canInstallInPlace)
+            } header: {
+                Text("Updates")
             }
 
             Section {
@@ -168,19 +188,36 @@ struct GeneralSettings: View {
         .onChange(of: glassStyle) { Preferences.apply() }
     }
 
-    @ViewBuilder
-    private var updateStatus: some View {
+    private var updateStatus: String {
+        let checked = updates.lastCheck.map {
+            "Last checked \($0.formatted(.relative(presentation: .named)))."
+        } ?? "Not checked yet."
         switch updates.status {
-        case .idle: Text("")
-        case .checking: ProgressView().controlSize(.small)
-        case .upToDate: Label("KPDF is up to date", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
-        case .available(let version, let page, let download):
-            HStack {
-                Label("Version \(version) is available", systemImage: "arrow.down.circle.fill").foregroundStyle(Brand.accent)
-                Button("Download") { NSWorkspace.shared.open(download ?? page) }
-                    .buttonStyle(.link)
-            }
-        case .failed(let message): Label(message, systemImage: "exclamationmark.triangle").foregroundStyle(.secondary).lineLimit(2)
+        case .idle: return checked
+        case .checking: return "Checking for updates\u{2026}"
+        case .upToDate: return "KPDF is up to date. " + checked
+        case .available(let release): return "Version \(release.version) is available."
+        case .downloading(let release, let value): return "Downloading \(release.version)\u{2026} \(Int(value * 100))%"
+        case .preparing(let release): return "Preparing \(release.version)\u{2026}"
+        case .ready(let release): return "Version \(release.version) installs when you quit KPDF."
+        case .failed(let message): return message
+        }
+    }
+
+    @ViewBuilder
+    private var updateButton: some View {
+        switch updates.status {
+        case .ready:
+            Button("Restart to Update") { updates.restartToInstall() }
+                .glassButtonStyle(prominent: true)
+        case .available(let release):
+            Button("Install Update\u{2026}") { updates.offer(release) }
+                .glassButtonStyle(prominent: true)
+        case .downloading:
+            Button("Cancel") { updates.cancelDownload() }
+        default:
+            Button("Check Now") { updates.checkForUpdates() }
+                .disabled(updates.isBusy)
         }
     }
 

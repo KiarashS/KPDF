@@ -128,6 +128,8 @@ struct HomeView: View {
             .controlSize(.large)
             .fixedSize()
 
+            UpdateBadge()
+
             SettingsLink {
                 Image(systemName: "gearshape")
                     .font(.system(size: 15, weight: .medium))
