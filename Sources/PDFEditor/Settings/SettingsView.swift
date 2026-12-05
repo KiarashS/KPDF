@@ -161,11 +161,11 @@ struct GeneralSettings: View {
                 .disabled(!checkForUpdates)
                 Toggle(isOn: $installUpdates) {
                     SettingLabel(title: "Download and install updates automatically", systemImage: "arrow.down.app", color: .green,
-                                 detail: updates.canInstallInPlace
+                                 detail: updates.canInstallSilently
                                     ? "New versions download in the background and install when you quit KPDF."
-                                    : "Move KPDF to the Applications folder to install updates from inside the app.")
+                                    : "KPDF needs a password or a move to Applications to update, so it asks first.")
                 }
-                .disabled(!checkForUpdates || !updates.canInstallInPlace)
+                .disabled(!checkForUpdates || !updates.canInstallSilently)
             } header: {
                 Text("Updates")
             }
@@ -197,10 +197,12 @@ struct GeneralSettings: View {
         case .checking: return "Checking for updates\u{2026}"
         case .upToDate: return "KPDF is up to date. " + checked
         case .available(let release): return "Version \(release.version) is available."
-        case .downloading(let release, let value): return "Downloading \(release.version)\u{2026} \(Int(value * 100))%"
-        case .preparing(let release): return "Preparing \(release.version)\u{2026}"
+        case .downloading(let release): return "Downloading \(release.version)\u{2026} \(Int(updates.downloadProgress * 100))%"
+        case .preparing(let release): return "Verifying \(release.version)\u{2026}"
         case .ready(let release): return "Version \(release.version) installs when you quit KPDF."
-        case .failed(let message): return message
+        case .installing(let release): return "Installing \(release.version)\u{2026}"
+        case .installed(let release): return "Version \(release.version) is installed. Relaunch KPDF to use it."
+        case .failed(let message, _): return message
         }
     }
 
@@ -208,13 +210,16 @@ struct GeneralSettings: View {
     private var updateButton: some View {
         switch updates.status {
         case .ready:
-            Button("Restart to Update") { updates.restartToInstall() }
+            Button("Install and Relaunch") { updates.installAndRelaunch() }
                 .glassButtonStyle(prominent: true)
-        case .available(let release):
-            Button("Install Update\u{2026}") { updates.offer(release) }
+        case .installed:
+            Button("Relaunch") { updates.relaunch() }
                 .glassButtonStyle(prominent: true)
-        case .downloading:
-            Button("Cancel") { updates.cancelDownload() }
+        case .available, .failed(_, .some):
+            Button("Show Update\u{2026}") { SoftwareUpdateWindow.show() }
+                .glassButtonStyle(prominent: true)
+        case .downloading, .preparing, .installing:
+            Button("Show Progress\u{2026}") { SoftwareUpdateWindow.show() }
         default:
             Button("Check Now") { updates.checkForUpdates() }
                 .disabled(updates.isBusy)
