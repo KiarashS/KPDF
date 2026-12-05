@@ -43,15 +43,49 @@ jobs:
         if: failure()
         run: grep -E "error:|failed|Fatal" test.log | sort -u | head -150
 
+      - name: Test summary
+        run: |
+          # The run's total is the largest count XCTest reports.
+          SUMMARY="$(grep -oE "Executed [0-9]+ tests?, with [0-9]+ failures?" test.log | sort -k2 -n | tail -1)"
+          TESTS="$(echo "$SUMMARY" | sed -E 's/Executed ([0-9]+) tests?.*/\1/')"
+          FAILURES="$(echo "$SUMMARY" | sed -E 's/.*with ([0-9]+) failures?.*/\1/')"
+          SUITES="$(grep -cE "Test Suite '[A-Za-z]+Tests' passed" test.log || true)"
+          echo "TESTS=$TESTS" >> "$GITHUB_ENV"
+          echo "FAILURES=$FAILURES" >> "$GITHUB_ENV"
+          echo "SUITES=$SUITES" >> "$GITHUB_ENV"
+          mkdir -p build/release-assets
+          COLOR=brightgreen; [ "$FAILURES" = "0" ] || COLOR=red
+          printf '{"schemaVersion":1,"label":"tests","message":"%s passed","color":"%s"}\n' "$TESTS" "$COLOR" > build/release-assets/tests.json
+          {
+            echo "### Tests"
+            echo "$TESTS tests in $SUITES suites, $FAILURES failures."
+            echo
+            grep -E "Test Suite '[A-Za-z]+Tests' (passed|failed)" test.log | sed -E "s/.*Test Suite '([A-Za-z]+)' (passed|failed).*/- \1: \2/" | sort -u
+          } | tee -a "$GITHUB_STEP_SUMMARY" > test-summary.md
+
       - name: Build app and disk image
         run: |
           scripts/build-app.sh release
           scripts/make-dmg.sh "build/KPDF-$VERSION.dmg"
 
+      - name: Screenshots
+        continue-on-error: true
+        run: |
+          scripts/screenshot.sh build/KPDF.app build/screenshots
+          cp build/screenshots/editor.png build/release-assets/screenshot-editor.png
+          cp build/screenshots/home.png build/release-assets/screenshot-home.png
+
       - uses: actions/upload-artifact@v4
         with:
           name: KPDF-${{ env.VERSION }}
           path: build/KPDF-${{ env.VERSION }}.dmg
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-${{ env.VERSION }}
+          path: build/screenshots
+          if-no-files-found: ignore
 
       - name: Publish release
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -70,12 +104,14 @@ jobs:
               git log --pretty='- %s (%h)'
             fi
             echo
+            cat test-summary.md
+            echo
             echo "## Installing"
             echo "Open the .dmg and drag KPDF to Applications. The app is ad-hoc signed, not notarized:"
             echo "the first time, right-click it and choose Open, or run \`xattr -dr com.apple.quarantine \"/Applications/KPDF.app\"\`."
             echo "Requires macOS 15 or later. Liquid Glass styling needs macOS 26."
           } > release-notes.md
-          gh release create "$TAG" "build/KPDF-$VERSION.dmg" \
+          gh release create "$TAG" "build/KPDF-$VERSION.dmg" build/release-assets/* \
             --target "$GITHUB_SHA" \
             --title "KPDF $VERSION" \
             --notes-file release-notes.md

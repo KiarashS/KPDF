@@ -1,8 +1,35 @@
-# KPDF
+<p align="center">
+  <img src="Support/AppIcon.png" width="160" alt="KPDF app icon">
+</p>
 
-A native macOS PDF editor written in Swift with SwiftUI and PDFKit. The feature set follows UPDF: reading, annotating, editing, page organization, forms, OCR, conversion, redaction, protection, batch processing and comparison.
+<h1 align="center">KPDF</h1>
+
+<p align="center">
+  A native macOS PDF editor written in Swift with SwiftUI and PDFKit.
+</p>
+
+<p align="center">
+  <a href="https://github.com/KiarashS/KPDF/actions/workflows/ci.yml"><img src="https://github.com/KiarashS/KPDF/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/KiarashS/KPDF/releases/latest"><img src="https://img.shields.io/github/v/release/KiarashS/KPDF?label=release" alt="Latest release"></a>
+  <a href="https://github.com/KiarashS/KPDF/actions/workflows/ci.yml"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fgithub.com%2FKiarashS%2FKPDF%2Freleases%2Flatest%2Fdownload%2Ftests.json" alt="Tests"></a>
+  <img src="https://img.shields.io/badge/macOS-15%2B-black?logo=apple" alt="macOS 15 or later">
+  <img src="https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white" alt="Swift 6">
+</p>
+
+![KPDF with a document open in Comment mode](https://github.com/KiarashS/KPDF/releases/latest/download/screenshot-editor.png)
+
+The feature set follows UPDF: reading, annotating, editing text, organizing pages, forms, OCR, conversion, redaction, attachments, protection, batch processing and comparison. Everything runs on the Mac with Apple's frameworks; the only network access is the optional update check and plugin downloads from this repository.
 
 Requires macOS 15 Sequoia or later; the Liquid Glass interface appears on macOS 26 Tahoe. Building needs Xcode 16 or later, and Xcode 26 for Liquid Glass.
+
+The screenshots and the test badge come from the latest CI build: after the tests pass, CI launches the app on GitHub's macOS runner, opens [`docs/sample.pdf`](docs/sample.pdf) and attaches the screenshots to the release.
+
+<details>
+<summary>Home screen</summary>
+
+![KPDF Home with recent files and quick tools](https://github.com/KiarashS/KPDF/releases/latest/download/screenshot-home.png)
+
+</details>
 
 ## Download
 
@@ -40,15 +67,17 @@ KPDF opens to Home, not an Open panel. PDFs open as tabs in the title bar next t
 - Reading themes (Night, Sepia, Eye Care), read aloud with the system voice, full-screen slideshow (arrow keys, space, Esc)
 
 ### Comment mode
-- Highlight, underline and strikethrough on selected text (one annotation per line, with QuadPoints so other viewers render them)
-- Pen and marker strokes, smoothed with Ramer–Douglas–Peucker
-- Text boxes, sticky notes, rectangles, ovals, lines, arrows; colors, fill, line width, dash and opacity
-- Standard stamps (Approved, Confidential, Draft, ...) and custom text or date stamps
+The toolbar follows UPDF's order, and tools in a group share one button with a dropdown. Choosing a tool opens its properties (colors, thickness, opacity, font), and ⌃⌘ shortcuts select most tools.
+- Highlight, underline, strikethrough and squiggly on selected text (one annotation per line, with QuadPoints so other viewers render them); insert-text carets and replace-text marks
+- Text comments, text boxes and callouts; sticky notes
+- Pen and marker strokes, smoothed with Ramer–Douglas–Peucker, and an eraser
+- Rectangles, ovals, lines, arrows, polygons, clouds and connected lines, with fill, dashes and opacity
+- Distance, perimeter and area measurement in pt, in, cm or mm with a drawing scale, snapping to endpoints, midpoints and intersections
+- Attach File: click a spot on a page to pin one or more files there, with a push pin, paperclip, graph or tag icon in any color and opacity. Double-click to open the file (KPDF asks first and quarantines the copy), and use the inspector to save it, replace it or edit its description. The Attachments sidebar lists files attached to the document and to its pages; drop files on it to attach them to the document
+- Stickers, 23 built-in stamps in UPDF's designs, custom stamps, and more stamps from the Business Stamps plugin
 - Signatures: draw, type in a script font, or import an image; saved in Application Support and placed with one click
-- Distance measurement in pt, in, cm or mm with a drawing scale
-- Attach File: click a spot on a page to pin one or more files there, with a push pin, paperclip, graph or tag icon in any color and opacity. Double-click to open the file (KPDF asks first and quarantines the copy), and use the inspector to save it, replace it or edit its description
-- The Attachments sidebar lists files attached to the whole document and to pages; drop files on it to attach them to the document, and save them all to a folder at once
-- Select, move, resize (handles, Shift keeps aspect), nudge with arrow keys, duplicate, delete, undo/redo everything
+- Select, move, resize (handles, Shift keeps aspect), align with snapping guides, nudge with arrow keys, duplicate, delete, undo and redo everything
+- Right-drag anywhere to copy, save or OCR an area of the page
 - Flatten annotations into the page
 
 ### Edit mode
@@ -114,6 +143,22 @@ Images placed with Add Image and image signatures work the same way: they are mo
 
 PDFKit reads file attachment annotations but cannot write the files inside them, and it has no API for the document's EmbeddedFiles list. KPDF reads both with Core Graphics when a file opens and keeps them in its own model. On save, PDFKit writes the document without them, and then `AttachmentEmbedder` appends an incremental update to that output: compressed EmbeddedFile streams, file specifications, FileAttachment annotations with drawn icons, and a new cross-reference section (a table or a stream, matching the file) that points back at the old one. The bytes PDFKit wrote are left untouched.
 
+## Tests
+
+`swift test` runs the XCTest suite for `PDFEditorCore`, the part of KPDF with no UI. CI runs it on every push on a `macos-26` runner with Xcode 26; the badge above shows the count from the latest release, and each release's notes list the suites.
+
+| Suite | Tests | Covers |
+| --- | ---: | --- |
+| PDFOperationTests | 16 | Replacing pages without losing annotations and bookmarks, watermarks, headers, footers and Bates numbers, passwords, burning overlays in on save, redaction, flattening, cropping, per-line markup, ink paths, form values, metadata, compression, extracting and inserting pages |
+| ConversionTests | 6 | Converting to every output format, Word output, table detection, images to PDF, OCR on a rasterized page, batch merge and convert |
+| AttachmentTests | 6 | Embedding files and reading them back, a second incremental update, saving and reopening through the exporter, removing files, duplicate names, Flate round trip |
+| OfficeWriterTests | 5 | ZIP and CRC-32 for the Office writers, spreadsheet column names, cell escaping and typing, sheet names |
+| RedactionTests | 4 | Pattern and literal search, redaction mark appearance, overlay text, sanitizing |
+| PageRangeTests | 4 | Parsing page ranges such as `1-3, 7, 10-`, rejecting bad input, formatting, splitting into chunks |
+| TextDiffTests | 3 | Word-level Myers diff used by Compare |
+
+The last release passed all 44. The app target has no UI tests; CI builds it, packages it and launches it for the screenshots.
+
 ## Project layout
 
 ```
@@ -122,9 +167,11 @@ Sources/PDFEditorCore   PDF logic with no UI: page compositing, decorations, red
                         diff, batch processing
 Sources/PDFEditor       SwiftUI app (the KPDF target): document type, EditorController (all edits, with undo),
                         PDFView subclass and tool overlay, sidebars, inspector, sheets
-Tests/PDFEditorCoreTests  XCTest suite for the core library
+Tests/PDFEditorCoreTests  XCTest suite for the core library (see Tests above)
 Support/                Info.plist, sandbox entitlements, app icon and asset catalog
-scripts/                App bundle, disk image and icon scripts
+plugins/                Downloadable plugins and their index (see Plugins above)
+docs/                   Sample PDF used for the README screenshots
+scripts/                App bundle, disk image, icon, plugin, sample PDF and screenshot scripts
 project.yml             XcodeGen spec
 ```
 
