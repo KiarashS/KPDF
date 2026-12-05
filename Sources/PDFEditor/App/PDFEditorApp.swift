@@ -273,17 +273,7 @@ struct EditorCommands: Commands {
         }
 
         CommandMenu("Comment") {
-            ForEach(EditorMode.comment.toolGroups, id: \.self) { group in
-                ForEach(group) { tool in
-                    Button(tool.title) {
-                        controller?.mode = .comment
-                        controller?.tool = tool
-                    }
-                    .keyboardShortcut(tool.shortcut)
-                    .disabled(controller == nil)
-                }
-                Divider()
-            }
+            CommentToolMenuItems(controller: controller)
         }
 
         CommandMenu("Tools") {
@@ -353,5 +343,37 @@ struct OpenRecentMenu: View {
                 Button("Clear Menu") { library.clearRecents() }
             }
         }
+    }
+}
+
+/// Comment > tool items with UPDF's shortcuts.
+@MainActor
+struct CommentToolMenuItems: View {
+    let controller: EditorController?
+
+    var body: some View {
+        ForEach(EditorMode.comment.toolGroups, id: \.self) { group in
+            CommentToolGroupItems(group: group, controller: controller)
+            Divider()
+        }
+    }
+}
+
+@MainActor
+struct CommentToolGroupItems: View {
+    let group: [Tool]
+    let controller: EditorController?
+
+    var body: some View {
+        ForEach(group) { tool in
+            Button(tool.title) { select(tool) }
+                .keyboardShortcut(tool.shortcut)
+                .disabled(controller == nil)
+        }
+    }
+
+    private func select(_ tool: Tool) {
+        controller?.mode = .comment
+        controller?.tool = tool
     }
 }
