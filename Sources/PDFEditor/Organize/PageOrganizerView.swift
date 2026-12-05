@@ -210,6 +210,6 @@ struct OrganizerToolbar: View {
         .controlSize(.regular)
         .padding(.horizontal, 14)
         .padding(.vertical, 6)
-        .glassSurface(Capsule(), interactive: true)
+        .floatingBar(Capsule())
     }
 }

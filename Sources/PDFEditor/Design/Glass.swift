@@ -36,7 +36,105 @@ private func makeGlass(tint: Color?, interactive: Bool) -> Glass {
 }
 #endif
 
+// MARK: Floating bars
+
+private struct AppColorSchemeKey: EnvironmentKey {
+    static let defaultValue: ColorScheme? = nil
+}
+
+extension EnvironmentValues {
+    /// The window's color scheme, kept for popovers opened from a floating
+    /// bar, which draws its own content in the dark scheme.
+    var appColorScheme: ColorScheme? {
+        get { self[AppColorSchemeKey.self] }
+        set { self[AppColorSchemeKey.self] = newValue }
+    }
+}
+
+/// How dark the dimming layer under a floating bar is. The page under the
+/// bars is usually white, so white labels need at least this much to stay
+/// readable (about 4.5:1 over a white page).
+private func barDimming(_ style: GlassStyle) -> Double {
+    switch style {
+    case .clear: return 0.55
+    case .regular: return 0.38
+    case .tinted: return 0.42
+    }
+}
+
+/// Floating bars over the pages, styled like the controls in Apple's
+/// Portal: smoked glass with white labels, the same in light and dark mode,
+/// so they read over any page. A tint fills the bar, e.g. the accent for an
+/// active button.
+private struct FloatingBarModifier<S: Shape>: ViewModifier {
+    let shape: S
+    var tint: Color?
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.appColorScheme) private var appScheme
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.appColorScheme, appScheme ?? scheme)
+            .environment(\.colorScheme, .dark)
+            .background {
+                if let tint {
+                    shape.fill(tint.gradient)
+                } else {
+                    shape.fill(Color.black.opacity(barDimming(Brand.glass)))
+                }
+            }
+            .modifier(BarGlass(shape: shape))
+            .environment(\.colorScheme, .dark)
+    }
+}
+
+private struct BarGlass<S: Shape>: ViewModifier {
+    let shape: S
+
+    func body(content: Content) -> some View {
+        #if compiler(>=6.2)
+        if #available(macOS 26.0, *) {
+            content.glassEffect(Brand.glass == .clear ? Glass.clear.interactive() : Glass.regular.interactive(), in: shape)
+        } else {
+            fallback(content)
+        }
+        #else
+        fallback(content)
+        #endif
+    }
+
+    private func fallback(_ content: Content) -> some View {
+        content
+            .background { shape.fill(Brand.glass == .clear ? Material.ultraThinMaterial : Material.regularMaterial) }
+            .overlay { shape.stroke(Color.white.opacity(0.22), lineWidth: 0.6) }
+            .shadow(color: .black.opacity(0.18), radius: 10, y: 4)
+    }
+}
+
+/// Puts the window's color scheme back inside a popover opened from a floating bar.
+private struct RestoreAppearance: ViewModifier {
+    @Environment(\.appColorScheme) private var appScheme
+
+    func body(content: Content) -> some View {
+        if let appScheme {
+            content.environment(\.colorScheme, appScheme).environment(\.appColorScheme, nil)
+        } else {
+            content
+        }
+    }
+}
+
 extension View {
+    /// A floating bar over the pages: smoked glass with white labels.
+    func floatingBar<S: Shape>(_ shape: S, tint: Color? = nil) -> some View {
+        modifier(FloatingBarModifier(shape: shape, tint: tint))
+    }
+
+    /// For popovers opened from a floating bar: the window's own appearance.
+    func windowAppearance() -> some View {
+        modifier(RestoreAppearance())
+    }
+
     /// Liquid Glass on macOS 26; a translucent material with a hairline edge before that.
     @ViewBuilder
     func glassSurface<S: Shape>(_ shape: S, tint: Color? = nil, interactive: Bool = false) -> some View {
@@ -185,10 +283,10 @@ struct CapsuleBarButton: View {
             }
             .padding(.horizontal, title == nil ? 9 : 12)
             .padding(.vertical, 7)
-            .foregroundStyle(isSelected ? Brand.accent : Color.primary)
+            .foregroundStyle(isSelected ? Color.white : Color.primary)
             .background {
                 if isSelected {
-                    Capsule().fill(Brand.accentSoft)
+                    Capsule().fill(Brand.accent.gradient)
                 }
             }
             .contentShape(Capsule())

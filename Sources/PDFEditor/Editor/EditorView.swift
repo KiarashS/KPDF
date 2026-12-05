@@ -112,15 +112,15 @@ struct FloatingTopBar: View {
                 Text("Tools").fontWeight(.medium)
             }
             .font(.system(size: 13))
-            .foregroundStyle(controller.showsToolsPanel ? Brand.accent : Color.primary)
+            .foregroundStyle(.white)
             .padding(.horizontal, 14)
             .padding(.vertical, 9)
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .glassSurface(Capsule(), tint: controller.showsToolsPanel ? Brand.accent : nil, interactive: true)
+        .floatingBar(Capsule(), tint: controller.showsToolsPanel ? Brand.accent : nil)
         .popover(isPresented: $controller.showsToolsPanel, arrowEdge: .bottom) {
-            ToolsPanel(controller: controller)
+            ToolsPanel(controller: controller).windowAppearance()
         }
         .help("All tools")
     }
@@ -134,7 +134,7 @@ struct FloatingTopBar: View {
             }
         }
         .padding(4)
-        .glassSurface(Capsule(), interactive: true)
+        .floatingBar(Capsule())
     }
 
     private var historyBar: some View {
@@ -156,7 +156,7 @@ struct FloatingTopBar: View {
                 .help("Print")
         }
         .padding(4)
-        .glassSurface(Capsule(), interactive: true)
+        .floatingBar(Capsule())
     }
 }
 
@@ -202,6 +202,7 @@ struct FloatingStatusBar: View {
             }
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
+            .tint(.primary)
             .fixedSize()
             CapsuleBarButton(title: nil, systemImage: "plus.magnifyingglass") { controller.zoomIn() }
 
@@ -226,6 +227,7 @@ struct FloatingStatusBar: View {
             }
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
+            .tint(.primary)
             .fixedSize()
             .help("Page layout and reading theme")
 
@@ -244,7 +246,7 @@ struct FloatingStatusBar: View {
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
-        .glassSurface(Capsule(), interactive: true)
+        .floatingBar(Capsule())
         .onAppear { pageText = "\(controller.currentPageIndex + 1)" }
         .onChange(of: controller.currentPageIndex) { _, index in pageText = "\(index + 1)" }
     }

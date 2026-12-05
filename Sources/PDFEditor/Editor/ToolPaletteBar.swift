@@ -29,7 +29,7 @@ struct ModeToolbar: View {
             content
             ScrollView(.horizontal, showsIndicators: false) { content }
         }
-        .glassSurface(RoundedRectangle(cornerRadius: 14, style: .continuous), interactive: true)
+        .floatingBar(RoundedRectangle(cornerRadius: 14, style: .continuous))
 
     }
 
@@ -54,7 +54,7 @@ struct ModeToolbar: View {
                     get: { propertiesGroup == group[0] },
                     set: { if !$0 { propertiesGroup = nil } }
                 ), arrowEdge: .bottom) {
-                    ToolPropertiesView(controller: controller)
+                    ToolPropertiesView(controller: controller).windowAppearance()
                 }
             }
             if controller.mode == .forms {
@@ -100,7 +100,7 @@ struct ModeToolbar: View {
             }
             .buttonStyle(.plain)
             .popover(isPresented: $showsOptions, arrowEdge: .bottom) {
-                FormMorePanel(controller: controller)
+                FormMorePanel(controller: controller).windowAppearance()
             }
         }
     }
@@ -115,10 +115,11 @@ struct ModeToolbar: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .foregroundStyle(showsOptions ? Brand.accent : Color.primary)
+            .foregroundStyle(showsOptions ? Color.white : Color.primary)
+            .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(showsOptions ? Brand.accent : Color.clear))
             .help("Properties and actions")
             .popover(isPresented: $showsOptions, arrowEdge: .bottom) {
-                ToolOptionsPanel(controller: controller)
+                ToolOptionsPanel(controller: controller).windowAppearance()
             }
     }
 
@@ -162,7 +163,7 @@ struct ModeToolbar: View {
             .buttonStyle(.plain)
             .help("Selection or Hand tool")
             .popover(isPresented: $showsSelectPanel, arrowEdge: .bottom) {
-                SelectToolPanel(controller: controller) { showsSelectPanel = false }
+                SelectToolPanel(controller: controller) { showsSelectPanel = false }.windowAppearance()
             }
         }
     }
@@ -230,6 +231,7 @@ struct ToolGroupButton: View {
             }
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
+            .tint(.primary)
             .fixedSize()
             .frame(width: 16)
             .help("More \(current.title.lowercased()) tools")
@@ -425,9 +427,9 @@ struct ToolButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .foregroundStyle(isSelected ? Brand.accent : Color.primary)
+        .foregroundStyle(isSelected ? Color.white : Color.primary)
         .background(
-            Capsule().fill(isSelected ? Brand.accentSoft : Color.clear)
+            Capsule().fill(isSelected ? Brand.accent : Color.clear)
         )
         .help(tool.title)
         .accessibilityLabel(tool.title)

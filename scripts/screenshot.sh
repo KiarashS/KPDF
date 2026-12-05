@@ -50,3 +50,18 @@ quit_app
 open -n "$APP"
 capture home
 quit_app
+
+# The floating bars over the page, in both appearances, for checking contrast.
+defaults write "$DOMAIN" view.defaultMode -string read
+open -a "$APP" "$PWD/docs/sample.pdf"
+capture bars-light
+quit_app
+defaults write "$DOMAIN" general.appearance -string dark
+open -a "$APP" "$PWD/docs/sample.pdf"
+capture bars-dark
+quit_app
+defaults write "$DOMAIN" view.defaultMode -string comment
+open -a "$APP" "$PWD/docs/sample.pdf"
+capture editor-dark
+quit_app
+defaults write "$DOMAIN" general.appearance -string light
