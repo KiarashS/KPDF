@@ -41,9 +41,8 @@ quit_app() {
 open -a "$APP" "$PWD/docs/sample.pdf"
 sleep 4
 capture editor
-# A second look after rendering has had more time, kept with the CI artifacts.
-sleep 8
-capture editor-later
+# Where the main thread is, in case the window stopped updating.
+sample KPDF 3 -file "$OUT/editor-sample.txt" >/dev/null 2>&1 || true
 quit_app
 open -n "$APP"
 capture home
