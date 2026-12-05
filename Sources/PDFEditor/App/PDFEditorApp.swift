@@ -151,59 +151,62 @@ struct EditorCommands: Commands {
     @Environment(\.openWindow) private var openWindow
 
     var body: some Commands {
-        CommandGroup(replacing: .newItem) {
-            Button("New Blank PDF") { DocumentCreator.newBlank(size: .letter) }
-                .keyboardShortcut("n")
-            Menu("New From") {
-                Button("Images…") { DocumentCreator.newFromImages() }
-                Button("Clipboard") { DocumentCreator.newFromClipboard() }
-                    .keyboardShortcut("n", modifiers: [.command, .option])
-                Divider()
-                ForEach([PaperSize.letter, .a4, .legal], id: \.self) { size in
-                    Button("Blank \(size.title)") { DocumentCreator.newBlank(size: size) }
+        // Builders take at most ten entries, so the File and Edit groups are nested.
+        Group {
+            CommandGroup(replacing: .newItem) {
+                Button("New Blank PDF") { DocumentCreator.newBlank(size: .letter) }
+                    .keyboardShortcut("n")
+                Menu("New From") {
+                    Button("Images…") { DocumentCreator.newFromImages() }
+                    Button("Clipboard") { DocumentCreator.newFromClipboard() }
+                        .keyboardShortcut("n", modifiers: [.command, .option])
+                    Divider()
+                    ForEach([PaperSize.letter, .a4, .legal], id: \.self) { size in
+                        Button("Blank \(size.title)") { DocumentCreator.newBlank(size: size) }
+                    }
                 }
+                Button("Combine Files…") { DocumentCreator.combineFiles() }
+                Divider()
+                Button("Open…") { Workspace.shared.presentOpenPanel() }
+                    .keyboardShortcut("o")
+                OpenRecentMenu()
+                Divider()
+                Button("Home") { AppRouter.shared.showHome() }
+                    .keyboardShortcut("h", modifiers: [.command, .shift])
             }
-            Button("Combine Files…") { DocumentCreator.combineFiles() }
-            Divider()
-            Button("Open…") { Workspace.shared.presentOpenPanel() }
-                .keyboardShortcut("o")
-            OpenRecentMenu()
-            Divider()
-            Button("Home") { AppRouter.shared.showHome() }
-                .keyboardShortcut("h", modifiers: [.command, .shift])
-        }
 
-        CommandGroup(replacing: .saveItem) {
-            Button("Close Tab") { Workspace.shared.closeFromMenu() }
-                .keyboardShortcut("w")
-            Divider()
-            Button("Save") { controller.map { Workspace.shared.save($0) } }
-                .keyboardShortcut("s")
-                .disabled(controller == nil)
-            Button("Save As…") { controller.map { Workspace.shared.saveAs($0) } }
-                .keyboardShortcut("s", modifiers: [.command, .shift])
-                .disabled(controller == nil)
-        }
+            CommandGroup(replacing: .saveItem) {
+                Button("Close Tab") { Workspace.shared.closeFromMenu() }
+                    .keyboardShortcut("w")
+                Divider()
+                Button("Save") { controller.map { Workspace.shared.save($0) } }
+                    .keyboardShortcut("s")
+                    .disabled(controller == nil)
+                Button("Save As…") { controller.map { Workspace.shared.saveAs($0) } }
+                    .keyboardShortcut("s", modifiers: [.command, .shift])
+                    .disabled(controller == nil)
+            }
 
-        CommandGroup(replacing: .undoRedo) {
-            Button("Undo") { Workspace.shared.undo() }
-                .keyboardShortcut("z")
-            Button("Redo") { Workspace.shared.redo() }
-                .keyboardShortcut("z", modifiers: [.command, .shift])
-        }
+            CommandGroup(replacing: .undoRedo) {
+                Button("Undo") { Workspace.shared.undo() }
+                    .keyboardShortcut("z")
+                Button("Redo") { Workspace.shared.redo() }
+                    .keyboardShortcut("z", modifiers: [.command, .shift])
+            }
 
-        CommandGroup(before: .windowList) {
-            Button("Show Next Tab") { Workspace.shared.selectNext() }
-                .keyboardShortcut(.tab, modifiers: [.control])
-            Button("Show Previous Tab") { Workspace.shared.selectPrevious() }
-                .keyboardShortcut(.tab, modifiers: [.control, .shift])
-            Divider()
-        }
+            CommandGroup(before: .windowList) {
+                Button("Show Next Tab") { Workspace.shared.selectNext() }
+                    .keyboardShortcut(.tab, modifiers: [.control])
+                Button("Show Previous Tab") { Workspace.shared.selectPrevious() }
+                    .keyboardShortcut(.tab, modifiers: [.control, .shift])
+                Divider()
+            }
 
-        CommandGroup(replacing: .printItem) {
-            Button("Print…") { controller?.printDocument() }
-                .keyboardShortcut("p")
-                .disabled(controller == nil)
+            CommandGroup(replacing: .printItem) {
+                Button("Print…") { controller?.printDocument() }
+                    .keyboardShortcut("p")
+                    .disabled(controller == nil)
+            }
         }
 
         CommandGroup(after: .saveItem) {
