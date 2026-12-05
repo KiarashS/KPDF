@@ -76,13 +76,19 @@ struct FloatingTopBar: View {
     @Bindable var controller: EditorController
 
     private static let modes: [EditorMode] = [.comment, .edit, .pages, .forms, .protect]
+    @State private var width: CGFloat = 1200
+
+    /// Narrow windows drop the Tools label and the Print button so the
+    /// center bar keeps its room.
+    private var isCompact: Bool { width < 820 }
+    private var sideWidth: CGFloat { isCompact ? 130 : 180 }
 
     var body: some View {
         GlassGroup(spacing: 10) {
             // Equal-width sides keep the center bar centered and never overlapping.
             HStack(spacing: 10) {
                 toolsButton
-                    .frame(width: 180, alignment: .leading)
+                    .frame(width: sideWidth, alignment: .leading)
                 Spacer(minLength: 0)
                 Group {
                     switch controller.mode {
@@ -97,10 +103,12 @@ struct FloatingTopBar: View {
                 .transition(.scale(scale: 0.96).combined(with: .opacity))
                 Spacer(minLength: 0)
                 historyBar
-                    .frame(width: 180, alignment: .trailing)
+                    .frame(width: sideWidth, alignment: .trailing)
             }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .animation(.snappy(duration: 0.25), value: controller.mode)
+        .animation(.snappy(duration: 0.2), value: isCompact)
     }
 
     private var toolsButton: some View {
@@ -109,11 +117,13 @@ struct FloatingTopBar: View {
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: "wrench.and.screwdriver.fill")
-                Text("Tools").fontWeight(.medium)
+                if !isCompact {
+                    Text("Tools").fontWeight(.medium).lineLimit(1).fixedSize()
+                }
             }
             .font(.system(size: 13))
             .foregroundStyle(.white)
-            .padding(.horizontal, 14)
+            .padding(.horizontal, isCompact ? 11 : 14)
             .padding(.vertical, 9)
             .contentShape(Capsule())
         }
@@ -125,16 +135,26 @@ struct FloatingTopBar: View {
         .help("All tools")
     }
 
+    /// Names when they fit, then icons, then scrolling; names never wrap.
     private var modeBar: some View {
+        ViewThatFits(in: .horizontal) {
+            modeButtons(titles: true)
+            modeButtons(titles: false)
+            ScrollView(.horizontal, showsIndicators: false) { modeButtons(titles: false) }
+        }
+        .floatingBar(Capsule())
+    }
+
+    private func modeButtons(titles: Bool) -> some View {
         HStack(spacing: 2) {
             ForEach(Self.modes) { mode in
-                CapsuleBarButton(title: mode.title, systemImage: mode.systemImage, isSelected: controller.mode == mode) {
+                CapsuleBarButton(title: titles ? mode.title : nil, systemImage: mode.systemImage,
+                                 isSelected: controller.mode == mode, tooltip: mode.title) {
                     controller.mode = controller.mode == mode ? .read : mode
                 }
             }
         }
         .padding(4)
-        .floatingBar(Capsule())
     }
 
     private var historyBar: some View {
@@ -152,8 +172,10 @@ struct FloatingTopBar: View {
                 Workspace.shared.save(controller)
             }
             .help(controller.isEdited ? "Save (⌘S), unsaved changes" : "Save (⌘S)")
-            CapsuleBarButton(title: nil, systemImage: "printer") { controller.printDocument() }
-                .help("Print")
+            if !isCompact {
+                CapsuleBarButton(title: nil, systemImage: "printer") { controller.printDocument() }
+                    .help("Print")
+            }
         }
         .padding(4)
         .floatingBar(Capsule())
@@ -167,6 +189,18 @@ struct FloatingStatusBar: View {
     @State private var pageText = ""
 
     var body: some View {
+        // Everything when it fits; a narrow window keeps page, zoom and layout.
+        ViewThatFits(in: .horizontal) {
+            controls(compact: false)
+            controls(compact: true)
+            ScrollView(.horizontal, showsIndicators: false) { controls(compact: true) }
+        }
+        .floatingBar(Capsule())
+        .onAppear { pageText = "\(controller.currentPageIndex + 1)" }
+        .onChange(of: controller.currentPageIndex) { _, index in pageText = "\(index + 1)" }
+    }
+
+    private func controls(compact: Bool) -> some View {
         HStack(spacing: 6) {
             CapsuleBarButton(title: nil, systemImage: "chevron.up") { controller.previousPage() }
                 .disabled(controller.currentPageIndex == 0)
@@ -189,7 +223,9 @@ struct FloatingStatusBar: View {
 
             Divider().frame(height: 18)
 
-            CapsuleBarButton(title: nil, systemImage: "minus.magnifyingglass") { controller.zoomOut() }
+            if !compact {
+                CapsuleBarButton(title: nil, systemImage: "minus.magnifyingglass") { controller.zoomOut() }
+            }
             Menu {
                 ForEach([50, 75, 100, 125, 150, 200, 300, 400], id: \.self) { percent in
                     Button("\(percent)%") { controller.zoom(toPercent: percent) }
@@ -204,7 +240,9 @@ struct FloatingStatusBar: View {
             .menuIndicator(.hidden)
             .tint(.primary)
             .fixedSize()
-            CapsuleBarButton(title: nil, systemImage: "plus.magnifyingglass") { controller.zoomIn() }
+            if !compact {
+                CapsuleBarButton(title: nil, systemImage: "plus.magnifyingglass") { controller.zoomIn() }
+            }
 
             Divider().frame(height: 18)
 
@@ -231,12 +269,14 @@ struct FloatingStatusBar: View {
             .fixedSize()
             .help("Page layout and reading theme")
 
-            CapsuleBarButton(title: nil, systemImage: controller.isSpeaking ? "speaker.slash" : "speaker.wave.2") {
-                controller.toggleReadAloud()
+            if !compact {
+                CapsuleBarButton(title: nil, systemImage: controller.isSpeaking ? "speaker.slash" : "speaker.wave.2") {
+                    controller.toggleReadAloud()
+                }
+                .help(controller.isSpeaking ? "Stop reading" : "Read aloud")
+                CapsuleBarButton(title: nil, systemImage: "play.rectangle") { controller.startPresentation() }
+                    .help("Slideshow")
             }
-            .help(controller.isSpeaking ? "Stop reading" : "Read aloud")
-            CapsuleBarButton(title: nil, systemImage: "play.rectangle") { controller.startPresentation() }
-                .help("Slideshow")
             if controller.security.isEncrypted {
                 Image(systemName: "lock.fill")
                     .foregroundStyle(.secondary)
@@ -246,9 +286,7 @@ struct FloatingStatusBar: View {
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
-        .floatingBar(Capsule())
-        .onAppear { pageText = "\(controller.currentPageIndex + 1)" }
-        .onChange(of: controller.currentPageIndex) { _, index in pageText = "\(index + 1)" }
+        .fixedSize()
     }
 }
 

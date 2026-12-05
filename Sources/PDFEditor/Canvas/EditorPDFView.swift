@@ -109,6 +109,21 @@ final class EditorPDFView: PDFView {
         })
     }
 
+    override func setFrameSize(_ newSize: NSSize) {
+        let widthChanged = abs(newSize.width - frame.width) > 0.5
+        super.setFrameSize(newSize)
+        if widthChanged {
+            DispatchQueue.main.async { [weak self] in
+                MainActor.assumeIsolated { self?.controller?.canvasDidResize() }
+            }
+        }
+    }
+
+    override func magnify(with event: NSEvent) {
+        controller?.fitsWidth = false
+        super.magnify(with: event)
+    }
+
     override func layout() {
         super.layout()
         overlay.frame = bounds

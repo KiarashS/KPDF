@@ -290,11 +290,20 @@ final class EditorController {
     func nextPage() { go(toPage: min(currentPageIndex + 1, pageCount - 1)) }
     func previousPage() { go(toPage: max(currentPageIndex - 1, 0)) }
 
-    func zoomIn() { pdfView?.zoomIn(nil); canvasDidScroll() }
-    func zoomOut() { pdfView?.zoomOut(nil); canvasDidScroll() }
+    /// Set by Fit Width; the zoom then follows the window's width.
+    @ObservationIgnored var fitsWidth = false
+
+    func zoomIn() { fitsWidth = false; pdfView?.zoomIn(nil); canvasDidScroll() }
+    func zoomOut() { fitsWidth = false; pdfView?.zoomOut(nil); canvasDidScroll() }
+
+    /// Re-fits the page width when the canvas changes size, until the user zooms.
+    func canvasDidResize() {
+        if fitsWidth { zoomToFitWidth() }
+    }
 
     func zoom(toPercent percent: Int) {
         guard let view = pdfView else { return }
+        fitsWidth = false
         view.autoScales = false
         view.scaleFactor = CGFloat(percent) / 100 * actualSizeFactor
         canvasDidScroll()
@@ -302,6 +311,7 @@ final class EditorController {
 
     func zoomToFit() {
         guard let view = pdfView else { return }
+        fitsWidth = false
         view.autoScales = true
         canvasDidScroll()
     }
@@ -310,6 +320,7 @@ final class EditorController {
         guard let view = pdfView, let page = currentPage else { return }
         let width = PageGeometry.displaySize(of: page).width
         let available = view.bounds.width - 40
+        fitsWidth = true
         view.autoScales = false
         view.scaleFactor = max(available / max(width, 1), 0.1)
         canvasDidScroll()

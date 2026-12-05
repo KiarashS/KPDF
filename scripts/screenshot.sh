@@ -31,6 +31,12 @@ capture() {
   echo "captured $OUT/$name.png"
 }
 
+# Makes the window narrow to check how the bars fit (needs UI scripting access).
+narrow() {
+  osascript -e 'tell application "System Events" to tell process "KPDF" to set size of window 1 to {900, 720}' 2>&1 || true
+  sleep 2
+}
+
 quit_app() {
   osascript -e 'quit app "KPDF"' 2>/dev/null || pkill -x KPDF || true
   for _ in $(seq 1 20); do pgrep -x KPDF >/dev/null || return 0; sleep 0.5; done
@@ -55,6 +61,8 @@ quit_app
 defaults write "$DOMAIN" view.defaultMode -string read
 open -a "$APP" "$PWD/docs/sample.pdf"
 capture bars-light
+narrow
+capture bars-narrow-light
 quit_app
 defaults write "$DOMAIN" general.appearance -string dark
 open -a "$APP" "$PWD/docs/sample.pdf"
@@ -63,5 +71,7 @@ quit_app
 defaults write "$DOMAIN" view.defaultMode -string comment
 open -a "$APP" "$PWD/docs/sample.pdf"
 capture editor-dark
+narrow
+capture editor-narrow-dark
 quit_app
 defaults write "$DOMAIN" general.appearance -string light

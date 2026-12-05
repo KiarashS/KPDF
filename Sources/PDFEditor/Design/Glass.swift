@@ -270,6 +270,8 @@ struct CapsuleBarButton: View {
     let title: String?
     let systemImage: String
     var isSelected = false
+    /// The tooltip when there's no title shown.
+    var tooltip: String?
     var action: () -> Void
 
     var body: some View {
@@ -279,6 +281,8 @@ struct CapsuleBarButton: View {
                     .font(.system(size: 13, weight: .medium))
                 if let title {
                     Text(title).font(.system(size: 13, weight: isSelected ? .semibold : .regular))
+                        .lineLimit(1)
+                        .fixedSize()
                 }
             }
             .padding(.horizontal, title == nil ? 9 : 12)
@@ -292,7 +296,7 @@ struct CapsuleBarButton: View {
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .help(title ?? "")
+        .help(tooltip ?? title ?? "")
     }
 }
 

@@ -175,6 +175,14 @@ struct OrganizerToolbar: View {
     private var insertionIndex: Int { (controller.organizerSelection.max() ?? controller.pageCount - 1) + 1 }
 
     var body: some View {
+        ViewThatFits(in: .horizontal) {
+            buttons
+            ScrollView(.horizontal, showsIndicators: false) { buttons }
+        }
+        .floatingBar(Capsule())
+    }
+
+    private var buttons: some View {
         HStack(spacing: 10) {
             Menu {
                 Button("Blank Page") { controller.sheet = .insertBlank }
@@ -210,6 +218,5 @@ struct OrganizerToolbar: View {
         .controlSize(.regular)
         .padding(.horizontal, 14)
         .padding(.vertical, 6)
-        .floatingBar(Capsule())
     }
 }
