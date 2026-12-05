@@ -26,8 +26,6 @@ struct InspectorView: View {
                 }
             case .document:
                 DocumentInspector(controller: controller)
-            case .assistant:
-                AssistantPanel(controller: controller)
             }
         }
     }

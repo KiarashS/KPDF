@@ -119,6 +119,17 @@ final class LibraryStore {
         AppRouter.shared.openDocument(at: url)
     }
 
+    /// Drops files that no longer exist, as UPDF's "Clear invalid document history" does.
+    func removeMissingFiles() {
+        let before = items.count
+        items.removeAll { item in
+            let url = resolvedURL(for: item)
+            defer { url.stopAccessingSecurityScopedResource() }
+            return !FileManager.default.fileExists(atPath: url.path)
+        }
+        if items.count != before { scheduleSave() }
+    }
+
     private func trim() {
         let sorted = recents
         if sorted.count > Self.maximumItems {

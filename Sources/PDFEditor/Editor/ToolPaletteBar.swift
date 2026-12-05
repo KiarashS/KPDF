@@ -15,7 +15,13 @@ struct ModeToolbar: View {
     @State private var propertiesGroup: Tool?
 
     /// Edit and Redact have few tools, so they show names as UPDF does.
-    private var showsTitles: Bool { controller.mode == .edit || controller.mode == .protect }
+    private var showsTitles: Bool {
+        switch Preferences.toolLabels {
+        case .automatic: return controller.mode == .edit || controller.mode == .protect
+        case .always: return true
+        case .never: return false
+        }
+    }
 
 
     var body: some View {
@@ -34,11 +40,14 @@ struct ModeToolbar: View {
             ForEach(controller.mode.toolGroups, id: \.self) { group in
                 Group {
                     if group.count == 1 {
-                        ModeToolButton(tool: group[0], showsTitle: showsTitles, isSelected: controller.tool == group[0]) {
+                        ModeToolButton(tool: group[0], showsTitle: showsTitles, isSelected: controller.tool == group[0],
+                                       isLocked: controller.toolLocked && controller.tool == group[0]) {
                             choose(group[0])
+                        } onDoubleClick: {
+                            lock(group[0])
                         }
                     } else {
-                        ToolGroupButton(group: group, controller: controller, showsTitle: showsTitles) { choose($0) }
+                        ToolGroupButton(group: group, controller: controller, showsTitle: showsTitles) { choose($0) } lock: { lock($0) }
                     }
                 }
                 .popover(isPresented: Binding(
@@ -166,7 +175,7 @@ struct ModeToolbar: View {
         }
         // In Comment mode, choosing a tool opens its properties under it, as in
         // UPDF; choosing the current tool again closes them.
-        if controller.mode == .comment, tool.hasProperties, let group {
+        if controller.mode == .comment, tool.hasProperties, Preferences.openToolProperties, let group {
             if controller.tool == tool, propertiesGroup == group[0] {
                 propertiesGroup = nil
             } else {
@@ -178,6 +187,12 @@ struct ModeToolbar: View {
         controller.tool = tool
         if tool == .addImage { controller.pendingImage = controller.chooseImage() }
     }
+
+    /// Double-clicking a tool keeps it selected after use, when tools are single-use.
+    private func lock(_ tool: Tool) {
+        controller.tool = tool
+        controller.toolLocked = !Preferences.keepToolSelected
+    }
 }
 
 /// A button for a group of related tools: it shows the group's current tool,
@@ -188,6 +203,7 @@ struct ToolGroupButton: View {
     let controller: EditorController
     let showsTitle: Bool
     let choose: (Tool) -> Void
+    var lock: (Tool) -> Void = { _ in }
 
     private var current: Tool {
         group.contains(controller.tool) ? controller.tool : (controller.groupChoices[group[0]] ?? group[0])
@@ -195,8 +211,11 @@ struct ToolGroupButton: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            ModeToolButton(tool: current, showsTitle: showsTitle, isSelected: group.contains(controller.tool)) {
+            ModeToolButton(tool: current, showsTitle: showsTitle, isSelected: group.contains(controller.tool),
+                           isLocked: controller.toolLocked && group.contains(controller.tool)) {
                 choose(current)
+            } onDoubleClick: {
+                lock(current)
             }
             Menu {
                 ForEach(group) { tool in
@@ -252,7 +271,9 @@ struct ModeToolButton: View {
     let tool: Tool
     let showsTitle: Bool
     let isSelected: Bool
+    var isLocked = false
     let action: () -> Void
+    var onDoubleClick: () -> Void = {}
     @State private var hovering = false
 
     var body: some View {
@@ -260,6 +281,13 @@ struct ModeToolButton: View {
             HStack(spacing: 6) {
                 Image(systemName: tool.systemImage)
                     .font(.system(size: 14, weight: .medium))
+                    .overlay(alignment: .bottomTrailing) {
+                        if isLocked {
+                            Image(systemName: "lock.fill")
+                                .font(.system(size: 6, weight: .bold))
+                                .offset(x: 5, y: 4)
+                        }
+                    }
                 if showsTitle {
                     Text(tool.shortTitle).font(.system(size: 13))
                 }
@@ -275,6 +303,7 @@ struct ModeToolButton: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .simultaneousGesture(TapGesture(count: 2).onEnded { onDoubleClick() })
         .onHover { hovering = $0 }
         .help(tool.title)
         .accessibilityLabel(tool.title)

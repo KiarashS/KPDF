@@ -217,6 +217,7 @@ extension EditorController {
             return
         }
         pdfView?.clearSelection()
+        toolWasUsed()
     }
 
     /// Adds annotations that may span pages as one undoable step.
@@ -588,6 +589,7 @@ extension EditorController {
                 ? CommentShapes.areaLabel(points, unit: measureUnit, scale: measureScale)
                 : CommentShapes.lengthLabel(points, unit: measureUnit, scale: measureScale)
             shape.contents = label
+            guard AnnotationFactory.measureLabelsVisible else { break }
             var textStyle = style
             textStyle.fontSize = 10
             textStyle.textColor = style.strokeColor
@@ -658,14 +660,14 @@ enum CommentShapes {
     }
 
     static func lengthLabel(_ points: [CGPoint], unit: AnnotationFactory.MeasureUnit, scale: CGFloat) -> String {
-        String(format: "%.2f %@", length(points) / unit.points * scale, unit.rawValue)
+        AnnotationFactory.formatMeasure(length(points) / unit.points * scale, unit: unit.rawValue)
     }
 
     static func areaLabel(_ points: [CGPoint], unit: AnnotationFactory.MeasureUnit, scale: CGFloat) -> String {
         var sum: CGFloat = 0
         for (a, b) in zip(points, points.dropFirst() + [points[0]]) { sum += a.x * b.y - b.x * a.y }
         let area = abs(sum) / 2 / (unit.points * unit.points) * scale * scale
-        return String(format: "%.2f %@²", area, unit.rawValue)
+        return AnnotationFactory.formatMeasure(area, unit: unit.rawValue + "²")
     }
 
     static func centroid(_ points: [CGPoint]) -> CGPoint {

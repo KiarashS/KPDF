@@ -7,6 +7,7 @@ import UniformTypeIdentifiers
 @main
 struct KPDFApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    @AppStorage(PrefKey.menuBarExtra) private var showsMenuBarExtra = false
 
     var body: some Scene {
         // One main window, like UPDF: Home and the open PDFs as tabs.
@@ -31,6 +32,10 @@ struct KPDFApp: App {
         Settings {
             SettingsView()
         }
+
+        MenuBarExtra("KPDF", systemImage: "doc.richtext.fill", isInserted: $showsMenuBarExtra) {
+            MenuBarContent()
+        }
     }
 }
 
@@ -46,12 +51,24 @@ enum WindowID {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     override init() {
         LegacyDataMigration.run()
+        Preferences.registerDefaults()
         super.init()
     }
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         // Tabs are drawn by KPDF itself.
         NSWindow.allowsAutomaticWindowTabbing = false
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        Preferences.apply()
+        if Preferences.pruneMissingRecents { LibraryStore.shared.removeMissingFiles() }
+        if Preferences.restoreSession { SessionStore.restore() }
+        UpdateChecker.shared.checkIfDue()
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        Preferences.quitWhenLastWindowCloses
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
@@ -68,7 +85,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        Workspace.shared.confirmCloseAll() ? .terminateNow : .terminateCancel
+        // Remember the tabs before asking about unsaved changes, which may close them.
+        SessionStore.save()
+        return Workspace.shared.confirmCloseAll() ? .terminateNow : .terminateCancel
     }
 }
 
@@ -154,7 +173,7 @@ struct EditorCommands: Commands {
         // Builders take at most ten entries, so the File and Edit groups are nested.
         Group {
             CommandGroup(replacing: .newItem) {
-                Button("New Blank PDF") { DocumentCreator.newBlank(size: .letter) }
+                Button("New Blank PDF") { DocumentCreator.newBlank(size: Preferences.blankPaper) }
                     .keyboardShortcut("n")
                 Menu("New From") {
                     Button("Images…") { DocumentCreator.newFromImages() }
@@ -378,5 +397,66 @@ struct CommentToolGroupItems: View {
     private func select(_ tool: Tool) {
         controller?.mode = .comment
         controller?.tool = tool
+    }
+}
+
+/// The tabs that were open when KPDF quit, reopened at the next launch.
+@MainActor
+enum SessionStore {
+    static func save() {
+        let paths = Workspace.shared.documents.compactMap { $0.fileURL?.path }
+        UserDefaults.standard.set(paths, forKey: PrefKey.sessionFiles)
+    }
+
+    static func restore() {
+        let paths = UserDefaults.standard.stringArray(forKey: PrefKey.sessionFiles) ?? []
+        UserDefaults.standard.removeObject(forKey: PrefKey.sessionFiles)
+        for path in paths {
+            if let item = LibraryStore.shared.items.first(where: { $0.path == path }) {
+                let url = LibraryStore.shared.resolvedURL(for: item)
+                if FileManager.default.fileExists(atPath: url.path) { Workspace.shared.open(url) }
+            } else if FileManager.default.fileExists(atPath: path) {
+                Workspace.shared.open(URL(fileURLWithPath: path))
+            }
+        }
+    }
+}
+
+/// The menu bar extra: recent files and quick actions.
+@MainActor
+struct MenuBarContent: View {
+    @State private var library = LibraryStore.shared
+
+    var body: some View {
+        Button("Open…", systemImage: "folder") {
+            NSApp.activate()
+            Workspace.shared.presentOpenPanel()
+        }
+        Button("New Blank PDF", systemImage: "doc.badge.plus") {
+            NSApp.activate()
+            DocumentCreator.newBlank(size: Preferences.blankPaper)
+        }
+        Button("New From Clipboard", systemImage: "doc.on.clipboard") {
+            NSApp.activate()
+            DocumentCreator.newFromClipboard()
+        }
+        Button("Home", systemImage: "house") {
+            NSApp.activate()
+            AppRouter.shared.showHome()
+        }
+        if !library.recents.isEmpty {
+            Divider()
+            Text("Recent")
+            ForEach(library.recents.prefix(8)) { item in
+                Button(item.title, systemImage: "doc.richtext") {
+                    NSApp.activate()
+                    library.open(item)
+                }
+            }
+        }
+        Divider()
+        SettingsLink { Label("Settings…", systemImage: "gearshape") }
+        Button("Quit KPDF", systemImage: "power") { NSApp.terminate(nil) }
+            .keyboardShortcut("q")
     }
 }

@@ -5,7 +5,6 @@ import SwiftUI
 /// Something to do once a document tab has opened, e.g. after the user
 /// picked a file from Home's AI or Tools buttons.
 enum PendingDocumentAction {
-    case showAssistant
     case tool(QuickTool)
 }
 
@@ -214,9 +213,6 @@ extension EditorController {
 
     func perform(_ action: PendingDocumentAction) {
         switch action {
-        case .showAssistant:
-            inspectorTab = .assistant
-            showsInspector = true
         case .tool(let tool):
             perform(tool)
         }

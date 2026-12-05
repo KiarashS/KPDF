@@ -8,6 +8,9 @@ import SwiftUI
 struct WorkspaceView: View {
     @State private var workspace = Workspace.shared
     @Environment(\.openWindow) private var openWindow
+    @AppStorage(PrefKey.appearance) private var appearance = AppAppearance.auto
+    @AppStorage(PrefKey.glassStyle) private var glassStyle = GlassStyle.clear
+    @AppStorage(PrefKey.interfaceSize) private var interfaceSize = InterfaceSize.medium.rawValue
 
     var body: some View {
         VStack(spacing: 0) {
@@ -22,8 +25,11 @@ struct WorkspaceView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        // Theme and glass colors are read when views are built, so rebuild on change.
+        .id("\(appearance.rawValue)-\(glassStyle.rawValue)")
         .ignoresSafeArea(.container, edges: .top)
         .frame(minWidth: 1000, minHeight: 660)
+        .controlSize((InterfaceSize(rawValue: interfaceSize) ?? .medium).controlSize)
         .tint(Brand.accent)
         .navigationTitle(workspace.selected?.tabTitle ?? "KPDF")
         .background(WindowReader { window in
@@ -197,16 +203,6 @@ struct DocumentActions: View {
         HStack(spacing: 2) {
             CapsuleBarButton(title: nil, systemImage: "square.and.arrow.up") { controller.share() }
                 .help("Share")
-            CapsuleBarButton(title: nil, systemImage: "sparkles",
-                             isSelected: controller.showsInspector && controller.inspectorTab == .assistant) {
-                if controller.showsInspector && controller.inspectorTab == .assistant {
-                    controller.showsInspector = false
-                } else {
-                    controller.inspectorTab = .assistant
-                    controller.showsInspector = true
-                }
-            }
-            .help("Ask Claude about this document")
             CapsuleBarButton(title: nil, systemImage: "sidebar.right", isSelected: controller.showsInspector) {
                 controller.showsInspector.toggle()
             }

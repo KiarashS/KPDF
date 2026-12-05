@@ -8,6 +8,7 @@ import SwiftUI
 @MainActor
 struct EditorView: View {
     @Bindable var controller: EditorController
+    @AppStorage(PrefKey.showStatusBar) private var showsStatusBar = true
 
     var body: some View {
         HStack(spacing: 0) {
@@ -31,10 +32,12 @@ struct EditorView: View {
                     FloatingTopBar(controller: controller)
                         .padding(.top, 10)
                         .padding(.horizontal, 12)
-                    VStack {
-                        Spacer()
-                        FloatingStatusBar(controller: controller)
-                            .padding(.bottom, 12)
+                    if showsStatusBar {
+                        VStack {
+                            Spacer()
+                            FloatingStatusBar(controller: controller)
+                                .padding(.bottom, 12)
+                        }
                     }
                 }
             }

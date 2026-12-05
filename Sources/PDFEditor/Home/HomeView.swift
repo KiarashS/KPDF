@@ -112,7 +112,7 @@ struct HomeView: View {
             .keyboardShortcut("o")
 
             Menu {
-                Button("Blank Page", systemImage: "doc") { DocumentCreator.newBlank(size: .letter) }
+                Button("Blank Page", systemImage: "doc") { DocumentCreator.newBlank(size: Preferences.blankPaper) }
                 Button("From Images…", systemImage: "photo.on.rectangle") { DocumentCreator.newFromImages() }
                 Button("From Clipboard", systemImage: "doc.on.clipboard") { DocumentCreator.newFromClipboard() }
                 Button("Combine Files…", systemImage: "square.stack.3d.down.right") { DocumentCreator.combineFiles() }
@@ -245,9 +245,6 @@ struct HomeView: View {
             HStack(spacing: 8) {
                 DockButton(title: "Tools", systemImage: "wrench.and.screwdriver.fill", colors: [Color(red: 0.38, green: 0.55, blue: 1), Color(red: 0.36, green: 0.3, blue: 0.95)]) {
                     showsTools = true
-                }
-                DockButton(title: "AI", systemImage: "sparkles", colors: [Color(red: 0.55, green: 0.45, blue: 1), Color(red: 0.2, green: 0.6, blue: 1)]) {
-                    AppRouter.shared.chooseAndOpen(message: "Choose a PDF to ask Claude about", then: .showAssistant)
                 }
                 DockButton(title: "Batch", systemImage: "square.stack.3d.up.fill", colors: [Color(red: 0.98, green: 0.6, blue: 0.3), Color(red: 0.92, green: 0.35, blue: 0.2)]) {
                     openWindow(id: WindowID.batch)
@@ -442,7 +439,6 @@ struct FileContextMenu: View {
         Button("Open") { library.open(item) }
         Button(item.starred ? "Unstar" : "Star") { library.toggleStar(item) }
         Divider()
-        Button("Ask AI About This File") { AppRouter.shared.openDocument(at: library.resolvedURL(for: item), then: .showAssistant) }
         Menu("Open With Tool") {
             ForEach([QuickTool.ocr, .compress, .toWord, .toExcel, .toImage, .protect, .watermark]) { tool in
                 Button(tool.title) { AppRouter.shared.openDocument(at: library.resolvedURL(for: item), then: .tool(tool)) }
@@ -475,7 +471,7 @@ struct HomeToolsSheet: View {
                 Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
             }
             group("Create") {
-                tile("Blank PDF", "doc", [.gray, .secondary]) { DocumentCreator.newBlank(size: .letter) }
+                tile("Blank PDF", "doc", [.gray, .secondary]) { DocumentCreator.newBlank(size: Preferences.blankPaper) }
                 tile("From Images", "photo.on.rectangle", QuickTool.toImage.colors) { DocumentCreator.newFromImages() }
                 tile("From Clipboard", "doc.on.clipboard", QuickTool.insert.colors) { DocumentCreator.newFromClipboard() }
                 tile("Combine Files", "square.stack.3d.down.right.fill", QuickTool.split.colors) { DocumentCreator.combineFiles() }

@@ -61,8 +61,6 @@ final class EditorController {
     @ObservationIgnored var undoManager: UndoManager?
     @ObservationIgnored let signatureStore = SignatureStore()
     @ObservationIgnored private let speech = AVSpeechSynthesizer()
-    /// AI chat for this document; kept here so it survives inspector tab changes.
-    @ObservationIgnored let assistant = AssistantModel()
 
     nonisolated let id = UUID()
     var document: PDFDocument { fileDocument.pdf }
@@ -85,6 +83,7 @@ final class EditorController {
     }
     var tool: Tool = .select {
         didSet {
+            if oldValue != tool { toolLocked = false }
             pdfView?.toolDidChange()
             if tool != .select { selectedAnnotation = nil }
         }
@@ -93,9 +92,12 @@ final class EditorController {
     var selectedAnnotation: PDFAnnotation? {
         didSet {
             pdfView?.overlay.needsDisplay = true
-            if selectedAnnotation != nil, inspectorTab == .assistant { inspectorTab = .properties }
         }
     }
+    /// Set by double-clicking a tool when tools are single-use: it stays selected.
+    var toolLocked = false
+    /// Whether the opening zoom from Settings has been applied.
+    @ObservationIgnored var hasAppliedOpeningZoom = false
     var showsInspector = false
     var sidebarVisible = true
     var showsToolsPanel = false
@@ -156,7 +158,8 @@ final class EditorController {
         self.fileURL = fileURL
         pageCount = fileDocument.pdf.pageCount
         isLocked = fileDocument.pdf.isLocked
-        AnnotationFactory.authorName = UserDefaults.standard.string(forKey: SettingsKeys.authorName) ?? NSFullUserName()
+        AnnotationFactory.authorName = Preferences.authorName
+        applyOpeningPreferences()
     }
 
     var documentTitle: String {
@@ -173,15 +176,31 @@ final class EditorController {
         view.displayMode = displayMode
         view.displaysAsBook = displaysAsBook
         view.apply(theme: readingTheme)
+        applyViewPreferences()
         canvasGeneration += 1
         updateCanvasInsets()
+        // Keep the zoom when coming back to this tab; use the default the first time.
+        if hasAppliedOpeningZoom {
+            zoom(toPercent: zoomPercent)
+        } else {
+            hasAppliedOpeningZoom = true
+            // Fit Width needs the view's final size, which is set after this runs.
+            DispatchQueue.main.async { [weak self] in
+                MainActor.assumeIsolated { self?.applyDefaultZoom() }
+            }
+        }
         // Resume where the reader left off: in this session (switching tabs)
         // or from the last time the file was open.
         if currentPageIndex > 0, currentPageIndex < pageCount {
             go(toPage: currentPageIndex)
-        } else if let fileURL, let page = LibraryStore.shared.lastPage(of: fileURL), page > 0, page < pageCount {
+        } else if Preferences.resumeReading, let fileURL, let page = LibraryStore.shared.lastPage(of: fileURL), page > 0, page < pageCount {
             go(toPage: page)
         }
+    }
+
+    /// Scale factor that 100% stands for: 1, or the printed size on this screen.
+    var actualSizeFactor: CGFloat {
+        Preferences.actualSize == .printed ? ScreenScale.printedSizeFactor(for: pdfView?.window) : 1
     }
 
     /// Room for the floating glass bars above and below the pages.
@@ -198,7 +217,7 @@ final class EditorController {
             currentPageIndex = index
             if let fileURL { LibraryStore.shared.recordPosition(of: fileURL, page: index, pageCount: pageCount) }
         }
-        let percent = Int((view.scaleFactor * 100).rounded())
+        let percent = Int((view.scaleFactor / actualSizeFactor * 100).rounded())
         if percent != zoomPercent { zoomPercent = percent }
     }
 
@@ -262,7 +281,7 @@ final class EditorController {
     func zoom(toPercent percent: Int) {
         guard let view = pdfView else { return }
         view.autoScales = false
-        view.scaleFactor = CGFloat(percent) / 100
+        view.scaleFactor = CGFloat(percent) / 100 * actualSizeFactor
         canvasDidScroll()
     }
 

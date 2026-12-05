@@ -4,13 +4,16 @@ import SwiftUI
 /// Brand colors. The accent is the violet UPDF-style highlight used for
 /// selected tools, the active mode and primary buttons.
 enum Brand {
-    static let accent = Color(red: 0.42, green: 0.36, blue: 1.0)
-    static let accentSoft = Color(red: 0.42, green: 0.36, blue: 1.0).opacity(0.16)
-    static let canvas = Color(nsColor: NSColor(name: nil) { appearance in
-        appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-            ? NSColor(calibratedWhite: 0.13, alpha: 1)
-            : NSColor(calibratedRed: 0.93, green: 0.93, blue: 0.95, alpha: 1)
-    })
+    /// The appearance chosen in Settings; its theme sets the accent and canvas.
+    static var theme: AppAppearance {
+        AppAppearance(rawValue: UserDefaults.standard.string(forKey: PrefKey.appearance) ?? "") ?? .auto
+    }
+    static var glass: GlassStyle {
+        GlassStyle(rawValue: UserDefaults.standard.string(forKey: PrefKey.glassStyle) ?? "") ?? .clear
+    }
+    static var accent: Color { theme.accent }
+    static var accentSoft: Color { theme.accent.opacity(0.16) }
+    static var canvas: Color { Color(nsColor: theme.canvas) }
     static let card = Color(nsColor: NSColor(name: nil) { appearance in
         appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             ? NSColor(calibratedWhite: 0.19, alpha: 1)
@@ -21,7 +24,12 @@ enum Brand {
 #if compiler(>=6.2)
 @available(macOS 26.0, *)
 private func makeGlass(tint: Color?, interactive: Bool) -> Glass {
-    var glass = Glass.regular
+    var glass: Glass
+    switch Brand.glass {
+    case .clear: glass = .clear
+    case .regular: glass = .regular
+    case .tinted: glass = Glass.regular.tint(Brand.accent.opacity(0.22))
+    }
     if let tint { glass = glass.tint(tint) }
     if interactive { glass = glass.interactive() }
     return glass
@@ -47,7 +55,13 @@ extension View {
         self
             .background {
                 ZStack {
-                    shape.fill(.regularMaterial)
+                    switch Brand.glass {
+                    case .clear: shape.fill(.ultraThinMaterial)
+                    case .regular: shape.fill(.regularMaterial)
+                    case .tinted:
+                        shape.fill(.regularMaterial)
+                        shape.fill(Brand.accent.opacity(0.1))
+                    }
                     if let tint { shape.fill(tint.opacity(0.22)) }
                 }
             }

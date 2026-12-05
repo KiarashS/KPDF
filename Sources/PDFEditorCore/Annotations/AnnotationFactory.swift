@@ -253,11 +253,20 @@ public enum AnnotationFactory {
         }
     }
 
+    /// Decimal places in measurement labels.
+    public static var measurePrecision = 2
+    /// Whether measurements get a text label on the page.
+    public static var measureLabelsVisible = true
+
+    public static func formatMeasure(_ value: CGFloat, unit: String) -> String {
+        String(format: "%.\(max(0, min(measurePrecision, 4)))f %@", value, unit)
+    }
+
     /// Distance between two page-space points as a label, applying a drawing
     /// `scale` (e.g. 100 for 1:100).
     public static func distanceLabel(from start: CGPoint, to end: CGPoint, unit: MeasureUnit, scale: CGFloat) -> String {
         let value = hypot(end.x - start.x, end.y - start.y) / unit.points * scale
-        return String(format: "%.2f %@", value, unit.rawValue)
+        return formatMeasure(value, unit: unit.rawValue)
     }
 
     /// A dimension line with arrows at both ends and a label.
@@ -265,6 +274,7 @@ public enum AnnotationFactory {
         let label = distanceLabel(from: start, to: end, unit: unit, scale: scale)
         let lineAnnotation = line(from: start, to: end, style: style, arrow: false, doubleArrow: true)
         lineAnnotation.contents = label
+        guard measureLabelsVisible else { return [lineAnnotation] }
         var textStyle = style
         textStyle.fontSize = 10
         textStyle.textColor = style.strokeColor

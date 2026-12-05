@@ -1,6 +1,6 @@
 # KPDF
 
-A native macOS PDF editor written in Swift with SwiftUI and PDFKit. The feature set follows UPDF: reading, annotating, editing, page organization, forms, OCR, conversion, redaction, protection, batch processing, comparison and an AI assistant (Claude).
+A native macOS PDF editor written in Swift with SwiftUI and PDFKit. The feature set follows UPDF: reading, annotating, editing, page organization, forms, OCR, conversion, redaction, protection, batch processing and comparison.
 
 Requires macOS 15 Sequoia or later; the Liquid Glass interface appears on macOS 26 Tahoe. Building needs Xcode 16 or later, and Xcode 26 for Liquid Glass.
 
@@ -82,10 +82,13 @@ KPDF opens to Home, not an Open panel. PDFs open as tabs in the title bar next t
 - Compare two PDFs: word-level differences per page (Myers diff), listed and highlighted in side-by-side views
 - Edit document properties (title, author, subject, keywords)
 
-### AI assistant
-Summaries, key points, explanations, translation into 15 languages, and free-form chat about the open document, using the Claude Messages API with streaming. The document goes to the API as a PDF (or as extracted text when it is over 600 pages or 30 MB), with a cache breakpoint so follow-up questions reuse it. If text is selected, the request is about the selection. Replies can be copied or added to the page as a note.
-
-Add an Anthropic API key in Settings > AI Assistant (it is stored in the keychain) or set `ANTHROPIC_API_KEY`. The default model is `claude-opus-5-5` with adaptive thinking and `medium` effort; both can be changed in Settings. Requests opt into server-side refusal fallback (`fallbacks: "default"`), so a declined request is retried on Anthropic's recommended fallback model within the same call.
+### Settings
+KPDF > Settings has tabs along the top:
+- General: appearance (Light, Dark, Auto, Mint Green, Starry Blue), glass style (Clear, Frosted, Tinted), interface size, default PDF app, menu bar extra, quitting with the window, Home after the last tab, reopening the last session's tabs, removing missing files from Recent, right-drag area capture (copy, save, or OCR the area), update checks against GitHub Releases, and resetting all settings
+- View: single or two-page layout, continuous scrolling, cover page, reading theme, page gaps and shadows, opening zoom, what 100% means (screen points or printed size), and the mode, pointer and sidebar a document opens with; the page navigation bar and tool names in toolbars
+- Documents: high performance mode, resuming at the last page, backups of the previous version on save, paper size for new PDFs, alignment snapping while moving annotations (Option moves freely), and redaction defaults
+- Commenting: author name, indicators on comments with notes, and whether tools stay selected after use (double-click a tool to keep it when they don't)
+- Measuring: orthographic lines, a live measurement panel, snapping to endpoints, midpoints, paths and intersections, scale ratio, precision and labels
 
 ## How text editing works
 
@@ -98,7 +101,7 @@ Images placed with Add Image and image signatures work the same way: they are mo
 ```
 Sources/PDFEditorCore   PDF logic with no UI: page compositing, decorations, redaction,
                         OCR, conversion (including minimal XLSX/PPTX writers), forms,
-                        diff, batch processing, Claude client
+                        diff, batch processing
 Sources/PDFEditor       SwiftUI app (the KPDF target): document type, EditorController (all edits, with undo),
                         PDFView subclass and tool overlay, sidebars, inspector, sheets
 Tests/PDFEditorCoreTests  XCTest suite for the core library

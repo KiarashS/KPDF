@@ -132,6 +132,12 @@ final class Workspace {
         if selectedID == document.id {
             if documents.isEmpty {
                 selectedID = nil
+                // Without "Show Home when closing the last tab", the window closes instead.
+                if !Preferences.showHomeAfterLastTab {
+                    DispatchQueue.main.async {
+                        MainActor.assumeIsolated { AppRouter.shared.mainWindow?.performClose(nil) }
+                    }
+                }
             } else {
                 selectedID = documents[min(index, documents.count - 1)].id
             }
@@ -245,6 +251,7 @@ extension EditorController: Identifiable {
     /// password applied) and marks it clean.
     func save(to url: URL) throws {
         let data = try fileDocument.snapshot(contentType: .pdf)
+        if Preferences.backupOnSave { Backups.keepCopy(of: url) }
         try data.write(to: url, options: .atomic)
         fileURL = url
         savedChangeCount = changeCount
@@ -254,8 +261,33 @@ extension EditorController: Identifiable {
     }
 
     func prepareForClose() {
-        assistant.stop()
         if isSpeaking { toggleReadAloud() }
         if let fileURL { LibraryStore.shared.recordPosition(of: fileURL, page: currentPageIndex, pageCount: pageCount) }
+    }
+}
+
+/// Copies of files as they were before KPDF saved over them.
+enum Backups {
+    static let maximumPerFile = 10
+
+    static var directory: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("KPDF/Backups", isDirectory: true)
+    }
+
+    static func keepCopy(of url: URL) {
+        let manager = FileManager.default
+        guard manager.fileExists(atPath: url.path) else { return }
+        try? manager.createDirectory(at: directory, withIntermediateDirectories: true)
+        let name = url.deletingPathExtension().lastPathComponent
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd HH.mm.ss"
+        let target = directory.appendingPathComponent("\(name) \(formatter.string(from: Date())).pdf")
+        try? manager.copyItem(at: url, to: target)
+        // Keep the newest copies of this file.
+        let copies = ((try? manager.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.creationDateKey])) ?? [])
+            .filter { $0.lastPathComponent.hasPrefix(name + " ") }
+            .sorted { $0.lastPathComponent > $1.lastPathComponent }
+        for old in copies.dropFirst(maximumPerFile) { try? manager.removeItem(at: old) }
     }
 }

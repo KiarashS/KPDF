@@ -10,6 +10,10 @@ final class EditorPDFView: PDFView {
     weak var controller: EditorController?
     let overlay = InteractionOverlay()
     private(set) var drag: DragState?
+    /// The area being captured with a right-click drag, in view coordinates.
+    var captureRect: NSRect?
+    /// Alignment guides shown while moving an annotation, in page space.
+    var snapGuides: (page: PDFPage, x: CGFloat?, y: CGFloat?)?
     private var eventMonitor: Any?
     private var observers: [NSObjectProtocol] = []
 
@@ -150,7 +154,17 @@ final class EditorPDFView: PDFView {
                 "inputBVector": CIVector(x: 0, y: 0, z: 0.84, w: 0),
             ])
             contentFilters = [tint].compactMap { $0 }
+        case .gray:
+            contentFilters = [CIFilter(name: "CIColorControls", parameters: [kCIInputSaturationKey: 0.0])].compactMap { $0 }
+        case .contrast:
+            contentFilters = [CIFilter(name: "CIColorControls", parameters: [kCIInputSaturationKey: 0.0,
+                                                                              kCIInputContrastKey: 1.6])].compactMap { $0 }
         }
+    }
+
+    override func rightMouseDown(with event: NSEvent) {
+        if captureArea(startingWith: event) { return }
+        super.rightMouseDown(with: event)
     }
 
     func toolDidChange() {
@@ -253,19 +267,27 @@ final class EditorPDFView: PDFView {
         case .rect:
             drag = .rect(page: page, start: point, current: point)
         case .line:
-            drag = .line(page: page, start: point, current: point)
+            let start = isMeasuring ? measurePoint(point, from: nil, on: page) : point
+            drag = .line(page: page, start: start, current: start)
         case .click:
             controller.handleClick(at: point, on: page)
+            if controller.tool != .eraser, controller.tool != .editText { controller.toolWasUsed() }
         case .polyline:
             if case .polyline(let current, var points, _) = drag, current === page {
                 if event.clickCount >= 2 {
                     finishPolyline()
                     return
                 }
-                points.append(point)
-                drag = .polyline(page: page, points: points, hover: point)
+                // The pointer position already has orthographic lines and snapping applied.
+                if case .polyline(_, _, let hover) = drag, isMeasuring {
+                    points.append(hover)
+                } else {
+                    points.append(point)
+                }
+                drag = .polyline(page: page, points: points, hover: points[points.count - 1])
             } else {
-                drag = .polyline(page: page, points: [point], hover: point)
+                let first = isMeasuring ? measurePoint(point, from: nil, on: page) : point
+                drag = .polyline(page: page, points: [first], hover: first)
             }
         case .pan, .textMarkup:
             break
@@ -278,6 +300,7 @@ final class EditorPDFView: PDFView {
         guard case .polyline(let page, let points, _) = drag else { return }
         var hover = convert(convert(event.locationInWindow, from: nil), to: page)
         if event.modifierFlags.contains(.shift), let last = points.last { hover = snapped(hover, from: last) }
+        if isMeasuring { hover = measurePoint(hover, from: points.last, on: page) }
         drag = .polyline(page: page, points: points, hover: hover)
         overlay.needsDisplay = true
     }
@@ -291,6 +314,7 @@ final class EditorPDFView: PDFView {
             points.removeLast()
         }
         controller?.createPolyline(points, on: page)
+        controller?.toolWasUsed()
         overlay.needsDisplay = true
     }
 
@@ -311,7 +335,14 @@ final class EditorPDFView: PDFView {
             self.drag = .panning(last: event.locationInWindow)
         case .moving(let annotation, let page, let original, let start):
             let point = convert(viewPoint, to: page)
-            annotation.bounds = original.offsetBy(dx: point.x - start.x, dy: point.y - start.y)
+            var moved = original.offsetBy(dx: point.x - start.x, dy: point.y - start.y)
+            // Option turns alignment off, as in UPDF.
+            if Preferences.snapAnnotations, !event.modifierFlags.contains(.option) {
+                moved = aligned(moved, moving: annotation, on: page)
+            } else {
+                snapGuides = nil
+            }
+            annotation.bounds = moved
             annotationsChanged(on: page)
         case .resizing(let annotation, let page, let handle, let original, let startView):
             let originalView = convert(original, from: page)
@@ -327,9 +358,12 @@ final class EditorPDFView: PDFView {
         case .line(let page, let start, _):
             var end = convert(viewPoint, to: page)
             if event.modifierFlags.contains(.shift) { end = snapped(end, from: start) }
+            if isMeasuring { end = measurePoint(end, from: start, on: page) }
             self.drag = .line(page: page, start: start, current: end)
         case .polyline(let page, let points, _):
-            self.drag = .polyline(page: page, points: points, hover: convert(viewPoint, to: page))
+            var hover = convert(viewPoint, to: page)
+            if isMeasuring { hover = measurePoint(hover, from: points.last, on: page) }
+            self.drag = .polyline(page: page, points: points, hover: hover)
         }
         overlay.needsDisplay = true
     }
@@ -339,6 +373,7 @@ final class EditorPDFView: PDFView {
         // Polygons stay open until double-click or Return.
         if case .polyline = drag { return }
         self.drag = nil
+        snapGuides = nil
         switch drag {
         case .panning:
             NSCursor.openHand.set()
@@ -346,12 +381,15 @@ final class EditorPDFView: PDFView {
             controller.didChangeBounds(of: annotation, from: original)
         case .inking(let page, let strokes):
             controller.addInk(strokes: strokes, on: page)
+            controller.toolWasUsed()
         case .rect(let page, let start, let current):
             let rect = CGRect(x: min(start.x, current.x), y: min(start.y, current.y),
                               width: abs(current.x - start.x), height: abs(current.y - start.y))
             controller.createFromRect(rect.width < 4 && rect.height < 4 ? nil : rect, at: start, on: page)
+            controller.toolWasUsed()
         case .line(let page, let start, let current):
             controller.createLine(from: start, to: current, on: page)
+            controller.toolWasUsed()
         case .polyline:
             break
         }

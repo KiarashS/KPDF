@@ -218,7 +218,7 @@ enum Tool: String, CaseIterable, Identifiable {
 }
 
 enum ReadingTheme: String, CaseIterable, Identifiable {
-    case normal, dark, sepia, mint
+    case normal, dark, sepia, mint, gray, contrast
 
     var id: String { rawValue }
 
@@ -228,6 +228,20 @@ enum ReadingTheme: String, CaseIterable, Identifiable {
         case .dark: return "Night"
         case .sepia: return "Sepia"
         case .mint: return "Eye Care"
+        case .gray: return "Grayscale"
+        case .contrast: return "High Contrast"
+        }
+    }
+
+    /// Page and text colors for the theme's preview tile.
+    var preview: (page: Color, text: Color) {
+        switch self {
+        case .normal: return (.white, .black)
+        case .dark: return (Color(white: 0.12), Color(white: 0.9))
+        case .sepia: return (Color(red: 0.96, green: 0.91, blue: 0.80), Color(red: 0.35, green: 0.26, blue: 0.16))
+        case .mint: return (Color(red: 0.86, green: 0.95, blue: 0.86), Color(red: 0.1, green: 0.25, blue: 0.12))
+        case .gray: return (Color(white: 0.93), Color(white: 0.3))
+        case .contrast: return (.white, .black)
         }
     }
 }
@@ -257,7 +271,7 @@ enum SidebarTab: String, CaseIterable, Identifiable {
 }
 
 enum InspectorTab: String, CaseIterable, Identifiable {
-    case properties, document, assistant
+    case properties, document
 
     var id: String { rawValue }
 
@@ -265,7 +279,6 @@ enum InspectorTab: String, CaseIterable, Identifiable {
         switch self {
         case .properties: return "Properties"
         case .document: return "Document"
-        case .assistant: return "AI"
         }
     }
 }
