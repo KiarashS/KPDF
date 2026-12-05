@@ -729,7 +729,9 @@ struct SoftwareUpdateView: View {
             }
         }
         .padding(22)
-        .frame(width: 600)
+        // A fixed size: the window must not size itself from this view (see SoftwareUpdateWindow).
+        .frame(width: SoftwareUpdateWindow.size.width, height: SoftwareUpdateWindow.size.height, alignment: .top)
+        .ignoresSafeArea()
     }
 
     // MARK: Text
@@ -811,7 +813,7 @@ struct SoftwareUpdateView: View {
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(height: 260)
+        .frame(minHeight: 120, maxHeight: .infinity)
         .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color(nsColor: .textBackgroundColor)))
         .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Color.primary.opacity(0.12)))
     }
@@ -897,6 +899,7 @@ struct SoftwareUpdateView: View {
 @MainActor
 enum SoftwareUpdateWindow {
     private static var window: NSWindow?
+    static let size = CGSize(width: 600, height: 540)
 
     static func show() {
         NSApp.activate()
@@ -904,11 +907,16 @@ enum SoftwareUpdateWindow {
             window.makeKeyAndOrderFront(nil)
             return
         }
-        let controller = NSHostingController(rootView: SoftwareUpdateView())
-        controller.sizingOptions = [.preferredContentSize]
-        let window = NSWindow(contentViewController: controller)
+        // The window has a fixed size and the hosting view doesn't size it.
+        // Letting the window follow the SwiftUI content (sizingOptions
+        // .preferredContentSize) made AppKit loop between resizing the window
+        // and updating the view's safe area until it threw, crashing 1.0.36.
+        let host = NSHostingView(rootView: SoftwareUpdateView())
+        host.sizingOptions = []
+        let window = NSWindow(contentRect: NSRect(origin: .zero, size: size),
+                              styleMask: [.titled, .closable], backing: .buffered, defer: false)
+        window.contentView = host
         window.title = "Software Update"
-        window.styleMask = [.titled, .closable]
         window.isReleasedWhenClosed = false
         window.center()
         self.window = window

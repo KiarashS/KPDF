@@ -328,12 +328,16 @@ enum TemplatePanel {
             panel.makeKeyAndOrderFront(nil)
             return
         }
-        let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 600, height: 480),
+        let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 600, height: 520),
                             styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
         panel.titleVisibility = .hidden
         panel.titlebarAppearsTransparent = true
         panel.isReleasedWhenClosed = false
-        panel.contentViewController = NSHostingController(rootView: TemplatePicker { close() })
+        // Fixed size, as for the Software Update window: a window that sizes
+        // itself from SwiftUI content can loop in AppKit's layout and crash.
+        let host = NSHostingView(rootView: TemplatePicker { close() }.frame(width: 600, height: 520, alignment: .top))
+        host.sizingOptions = []
+        panel.contentView = host
         panel.center()
         self.panel = panel
         panel.makeKeyAndOrderFront(nil)
