@@ -18,6 +18,8 @@ struct ToolPropertiesView: View {
                 StickerPanel(controller: controller)
             case .signature:
                 SignaturePanel(controller: controller)
+            case .redact:
+                RedactPropertiesPanel(controller: controller)
             default:
                 VStack(alignment: .leading, spacing: 14) {
                     Text(tool.title).font(.system(size: 13, weight: .semibold))

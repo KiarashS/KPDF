@@ -24,7 +24,7 @@ struct SheetHost: View {
         case .link(let page, let rect): LinkSheet(controller: controller, page: page, rect: rect)
         case .textEdit(let request): TextEditSheet(controller: controller, request: request)
         case .newSignature: SignatureCreatorSheet(controller: controller)
-        case .redactSearch: RedactSearchSheet(controller: controller)
+        case .sanitize: SanitizeSheet(controller: controller)
         case .measureSettings: EmptyView()
         }
     }
@@ -742,60 +742,5 @@ struct TextEditSheet: View {
     private func apply() {
         let font = NSFont(name: fontName, size: fontSize) ?? .systemFont(ofSize: fontSize)
         controller.commitTextEdit(request, text: text, font: font, color: NSColor(color), coverColor: NSColor(coverColor))
-    }
-}
-
-// MARK: Redaction search
-
-@MainActor
-struct RedactSearchSheet: View {
-    let controller: EditorController
-    @State private var text = ""
-    @State private var caseSensitive = false
-    @State private var preset = ""
-
-    private let presets: [(String, String)] = [
-        ("Email addresses", "[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}"),
-        ("Phone numbers", "\\+?[0-9][0-9 ()\\-]{7,}[0-9]"),
-        ("US SSNs", "\\b[0-9]{3}-[0-9]{2}-[0-9]{4}\\b"),
-        ("Credit card numbers", "\\b(?:[0-9][ -]?){13,16}\\b"),
-    ]
-
-    var body: some View {
-        SheetContainer(title: "Find & Mark for Redaction", confirmTitle: "Mark All",
-                       confirmDisabled: text.isEmpty && preset.isEmpty, onConfirm: apply) {
-            Section {
-                TextField("Word or phrase", text: $text)
-                Toggle("Match case", isOn: $caseSensitive)
-            }
-            Section("Or find a pattern") {
-                Picker("Pattern", selection: $preset) {
-                    Text("None").tag("")
-                    ForEach(presets, id: \.1) { Text($0.0).tag($0.1) }
-                }
-            }
-            Section {
-                Text("Matches are marked, not removed. Review them, then click Apply Redactions.")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-        }
-    }
-
-    private func apply() {
-        var count = 0
-        if !text.isEmpty {
-            count += controller.markForRedaction(text, caseSensitive: caseSensitive)
-        }
-        if !preset.isEmpty, let regex = try? NSRegularExpression(pattern: preset, options: [.caseInsensitive]) {
-            var matches = Set<String>()
-            for page in controller.document.pages {
-                guard let string = page.string else { continue }
-                for match in regex.matches(in: string, range: NSRange(location: 0, length: (string as NSString).length)) {
-                    matches.insert((string as NSString).substring(with: match.range))
-                }
-            }
-            for match in matches { count += controller.markForRedaction(match, caseSensitive: true) }
-        }
-        controller.alertMessage = count == 0 ? "No matches found." : "Marked \(count) area(s) for redaction."
     }
 }

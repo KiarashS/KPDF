@@ -15,7 +15,7 @@ struct IconRail: View {
             Divider().frame(width: 24).padding(.vertical, 4)
             ForEach([SidebarTab.search, .thumbnails, .outline, .annotations]) { tab in
                 railButton(systemImage: tab.railImage, help: tab.title,
-                           selected: controller.sidebarVisible && controller.sidebarTab == tab) {
+                           selected: controller.sidebarVisible && (controller.sidebarTab == tab || (tab == .search && controller.sidebarTab == .redact))) {
                     if controller.sidebarVisible && controller.sidebarTab == tab {
                         controller.sidebarVisible = false
                     } else {
@@ -66,6 +66,7 @@ extension SidebarTab {
         case .outline: return "bookmark"
         case .annotations: return "text.bubble"
         case .search: return "magnifyingglass"
+        case .redact: return "text.magnifyingglass"
         }
     }
 }
@@ -98,6 +99,8 @@ struct SidebarPanel: View {
                 AnnotationSidebar(controller: controller)
             case .search:
                 SearchSidebar(controller: controller)
+            case .redact:
+                RedactSidebar(controller: controller)
             }
         }
         .background(.background)

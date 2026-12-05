@@ -11,7 +11,7 @@ enum EditorSheet: Identifiable {
     case link(page: PDFPage, rect: CGRect)
     case textEdit(TextEditRequest)
     case newSignature
-    case redactSearch
+    case sanitize
     case measureSettings
 
     var id: String {
@@ -29,7 +29,7 @@ enum EditorSheet: Identifiable {
         case .link: return "link"
         case .textEdit: return "textEdit"
         case .newSignature: return "newSignature"
-        case .redactSearch: return "redactSearch"
+        case .sanitize: return "sanitize"
         case .measureSettings: return "measureSettings"
         }
     }
@@ -140,6 +140,11 @@ final class EditorController {
     var customStampText = ""
     var selectedSignatureID: UUID?
     var signaturesRevision = 0
+    /// Fill and overlay text for new redaction marks.
+    var redactAppearance = RedactionAppearance(fillHex: UserDefaults.standard.string(forKey: PrefKey.redactionFill) ?? "#000000")
+    /// Results of Find Text & Redact, and which of them are checked.
+    var redactMatches: [RedactionMatch] = []
+    var redactChecked: Set<UUID> = []
     var measureUnit: AnnotationFactory.MeasureUnit = .millimeters
     var measureScale: CGFloat = 1
     var isSpeaking = false

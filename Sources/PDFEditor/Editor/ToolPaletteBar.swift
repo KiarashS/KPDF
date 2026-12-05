@@ -66,8 +66,7 @@ struct ModeToolbar: View {
             }
             if controller.mode == .protect {
                 separator
-                ModeActions(controller: controller)
-                    .controlSize(.small)
+                RedactToolbarActions(controller: controller, showsTitles: showsTitles)
             }
             CloseModeButton(controller: controller)
         }
@@ -175,7 +174,7 @@ struct ModeToolbar: View {
         }
         // In Comment mode, choosing a tool opens its properties under it, as in
         // UPDF; choosing the current tool again closes them.
-        if controller.mode == .comment, tool.hasProperties, Preferences.openToolProperties, let group {
+        if controller.mode == .comment || controller.mode == .protect, tool.hasProperties, Preferences.openToolProperties, let group {
             if controller.tool == tool, propertiesGroup == group[0] {
                 propertiesGroup = nil
             } else {
@@ -407,6 +406,7 @@ extension Tool {
         case .addImage: return "Image"
         case .redactArea: return "Mark Area"
         case .redactText: return "Mark Text"
+        case .redact: return "Redact Text & Images"
         default: return title
         }
     }
@@ -674,22 +674,12 @@ struct ModeActions: View {
                 }
                 .fixedSize()
             case .protect:
-                Button("Find & Mark…", systemImage: "text.magnifyingglass") { controller.sheet = .redactSearch }
-                Button("Apply Redactions", systemImage: "eye.slash.fill") { confirmRedaction() }
+                Button("Find Text & Redact", systemImage: "text.magnifyingglass") { controller.beginFindAndRedact() }
+                Button("Apply Redactions", systemImage: "eye.slash.fill") { controller.confirmApplyRedactions() }
+                Button("Sanitize…", systemImage: "wand.and.sparkles") { controller.sheet = .sanitize }
                 Button("Password", systemImage: "lock") { controller.sheet = .security }
             }
         }
         .labelStyle(.titleAndIcon)
-    }
-
-    private func confirmRedaction() {
-        let alert = NSAlert()
-        alert.messageText = "Apply redactions?"
-        alert.informativeText = "Marked areas are removed permanently. Affected pages are converted to images, and their remaining text is restored with OCR so it stays searchable. You can undo until you close the document."
-        alert.addButton(withTitle: "Apply")
-        alert.addButton(withTitle: "Cancel")
-        if alert.runModal() == .alertFirstButtonReturn {
-            controller.applyRedactions()
-        }
     }
 }

@@ -205,11 +205,12 @@ extension EditorController {
             created.forEach { $0.1.contents = "Replace “\(text.trimmingCharacters(in: .whitespacesAndNewlines))” with: " }
             addGrouped(created, actionName: "Replace Text")
             if let first = created.first?.1 { beginEditing(first) }
-        case .redactText:
+        case .redactText, .redact:
             var created: [(PDFPage, PDFAnnotation)] = []
             for line in selection.selectionsByLine() {
                 for page in line.pages {
-                    created.append((page, RedactionMark.make(bounds: line.bounds(for: page).insetBy(dx: -1, dy: -1))))
+                    created.append((page, RedactionMark.make(bounds: line.bounds(for: page).insetBy(dx: -1, dy: -1),
+                                                             appearance: redactAppearance)))
                 }
             }
             addGrouped(created, actionName: "Mark for Redaction")
@@ -326,8 +327,9 @@ extension EditorController {
         case .crop:
             guard let rect, rect.width > 20, rect.height > 20 else { return }
             cropPages(IndexSet(integer: document.index(for: page)), to: rect)
-        case .redactArea:
-            add([RedactionMark.make(bounds: sized(CGSize(width: 120, height: 24)))], to: page, actionName: "Mark for Redaction")
+        case .redactArea, .redact:
+            add([RedactionMark.make(bounds: sized(CGSize(width: 120, height: 24)), appearance: redactAppearance)],
+                to: page, actionName: "Mark for Redaction")
         default:
             guard let kind = tool.formFieldKind else { return }
             if tool == .dateField {
@@ -471,21 +473,20 @@ extension EditorController {
         var items: [(PDFPage, PDFAnnotation)] = []
         for (index, rects) in occurrences {
             guard let page = document.page(at: index) else { continue }
-            for rect in rects { items.append((page, RedactionMark.make(bounds: rect))) }
+            for rect in rects { items.append((page, RedactionMark.make(bounds: rect, appearance: redactAppearance))) }
         }
         addGrouped(items, actionName: "Mark for Redaction")
         return items.count
     }
 
-    func applyRedactions(fillColor: NSColor = .black, restoreText: Bool = true) {
-        let marks = PageOperations.redactionMarks(in: document)
-        guard !marks.isEmpty else {
-            alertMessage = "Mark text or areas for redaction first."
+    func applyRedactions() {
+        let areas = PageOperations.redactionAreas(in: document, default: redactAppearance)
+        guard !areas.isEmpty else {
+            alertMessage = "Mark text, images or pages for redaction first."
             return
         }
-        var ocr: OCROptions?
-        if restoreText { ocr = OCROptions() }
-        let replaced = PageOperations.redact(document, marks: marks, fillColor: fillColor, ocr: ocr)
+        let ocr: OCROptions? = Preferences.redactionOCR ? OCROptions() : nil
+        let replaced = PageOperations.redact(document, areas: areas, ocr: ocr)
         registerPageReplacement("Apply Redactions", replaced: replaced)
     }
 

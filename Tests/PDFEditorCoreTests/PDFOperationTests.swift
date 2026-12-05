@@ -310,3 +310,63 @@ final class ConversionTests: XCTestCase {
         XCTAssertTrue(text.contains("A2"))
     }
 }
+
+final class RedactionTests: XCTestCase {
+    func testFindsPatternsAndLiteralText() {
+        let document = Fixtures.document(pages: ["Write to jane@example.com or call 555-123-4567.", "SSN 123-45-6789 on file."])
+        let emails = PageOperations.findMatches(of: "", pattern: .email, in: document, caseSensitive: false, wholeWords: false)
+        XCTAssertEqual(emails.map(\.text), ["jane@example.com"])
+        XCTAssertEqual(emails.first?.pageIndex, 0)
+        XCTAssertFalse(emails.first?.rects.isEmpty ?? true)
+        let ssn = PageOperations.findMatches(of: "", pattern: .ssn, in: document, caseSensitive: false, wholeWords: false)
+        XCTAssertEqual(ssn.map(\.text), ["123-45-6789"])
+        let literal = PageOperations.findMatches(of: "WRITE", pattern: nil, in: document, caseSensitive: false, wholeWords: true)
+        XCTAssertEqual(literal.count, 1)
+        XCTAssertTrue(PageOperations.findMatches(of: "WRITE", pattern: nil, in: document, caseSensitive: true, wholeWords: false).isEmpty)
+    }
+
+    func testMarkKeepsItsAppearance() throws {
+        let appearance = RedactionAppearance(fillHex: "#FF0000", overlayText: "(b)(6)")
+        let mark = RedactionMark.make(bounds: CGRect(x: 10, y: 10, width: 80, height: 20), appearance: appearance)
+        XCTAssertTrue(mark.isRedactionMark)
+        XCTAssertEqual(RedactionMark.appearance(of: mark), appearance)
+    }
+
+    func testRedactionWithOverlayTextRemovesOriginal() throws {
+        let document = Fixtures.document(pages: ["Keep this. HIDDEN words."])
+        let match = try XCTUnwrap(PageOperations.findMatches(of: "HIDDEN", pattern: nil, in: document,
+                                                             caseSensitive: true, wholeWords: false).first)
+        let page = try XCTUnwrap(document.page(at: 0))
+        for rect in match.rects {
+            page.addAnnotation(RedactionMark.make(bounds: rect, appearance: RedactionAppearance(overlayText: "X")))
+        }
+        let areas = PageOperations.redactionAreas(in: document, default: RedactionAppearance())
+        XCTAssertEqual(areas[0]?.first?.appearance.overlayText, "X")
+        PageOperations.redact(document, areas: areas, ocr: nil)
+        XCTAssertFalse(document.page(at: 0)?.string?.contains("HIDDEN") ?? false)
+        XCTAssertTrue(document.page(at: 0)?.annotations.filter(\.isRedactionMark).isEmpty ?? false)
+    }
+
+    func testSanitizeDropsAnnotationsAndMetadata() throws {
+        let document = Fixtures.document(pages: ["Body text", "Second"])
+        document.documentAttributes = [PDFDocumentAttribute.authorAttribute: "Secret Author"]
+        let page = try XCTUnwrap(document.page(at: 0))
+        page.addAnnotation(AnnotationFactory.note(at: CGPoint(x: 50, y: 50), text: "private note", color: .yellow))
+        let root = PDFOutline()
+        let item = PDFOutline()
+        item.label = "Chapter"
+        item.destination = PDFDestination(page: try XCTUnwrap(document.page(at: 1)), at: .zero)
+        root.insertChild(item, at: 0)
+        document.outlineRoot = root
+
+        let data = try XCTUnwrap(Sanitizer.sanitize(document, keepBookmarks: true))
+        let clean = try XCTUnwrap(PDFDocument(data: data))
+        XCTAssertEqual(clean.pageCount, 2)
+        XCTAssertTrue(clean.page(at: 0)?.annotations.isEmpty ?? false)
+        XCTAssertTrue(clean.string?.contains("Body text") ?? false)
+        XCTAssertNil(clean.documentAttributes?[PDFDocumentAttribute.authorAttribute])
+        XCTAssertEqual(clean.outlineRoot?.child(at: 0)?.label, "Chapter")
+        XCTAssertEqual(clean.outlineRoot?.child(at: 0)?.destination?.page.map { clean.index(for: $0) }, 1)
+        XCTAssertNil(String(data: data, encoding: .isoLatin1)?.range(of: "private note"))
+    }
+}

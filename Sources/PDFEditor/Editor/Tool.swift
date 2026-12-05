@@ -41,7 +41,7 @@ enum EditorMode: String, CaseIterable, Identifiable {
         case .edit: return [.select, .editText, .addText, .addImage, .link, .crop]
         case .pages: return []
         case .forms: return [.select, .textField, .multilineText, .checkbox, .radioButton, .comboBox, .listBox, .pushButton, .dateField, .signatureField]
-        case .protect: return [.select, .redactArea, .redactText]
+        case .protect: return [.select, .redact]
         }
     }
 }
@@ -64,6 +64,8 @@ enum ToolInteraction {
     case click
     /// Click to add points; double-click or Return finishes, Esc cancels.
     case polyline
+    /// Selects text when the pointer is over text, otherwise drags out a rectangle.
+    case textOrArea
 }
 
 enum Tool: String, CaseIterable, Identifiable {
@@ -72,7 +74,7 @@ enum Tool: String, CaseIterable, Identifiable {
     case squiggly, insertText, replaceText, textComment, textCallout, polygon, cloud, polyline, perimeter, area
     case editText, addText, addImage, link, crop
     case textField, multilineText, checkbox, radioButton, comboBox, listBox, pushButton, dateField, signatureField
-    case redactArea, redactText
+    case redactArea, redactText, redact
 
     var id: String { rawValue }
 
@@ -122,6 +124,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .dateField: return "Date Field"
         case .redactArea: return "Mark Area"
         case .redactText: return "Mark Text"
+        case .redact: return "Redact Text & Images"
         }
     }
 
@@ -171,6 +174,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .dateField: return "calendar"
         case .redactArea: return "rectangle.dashed"
         case .redactText: return "text.badge.xmark"
+        case .redact: return "rectangle.dashed.badge.record"
         }
     }
 
@@ -179,6 +183,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .select: return .select
         case .hand: return .pan
         case .highlight, .underline, .strikeout, .squiggly, .replaceText, .redactText: return .textMarkup
+        case .redact: return .textOrArea
         case .polygon, .polyline, .perimeter, .area: return .polyline
         case .textCallout: return .line
         case .insertText: return .click
@@ -247,7 +252,7 @@ enum ReadingTheme: String, CaseIterable, Identifiable {
 }
 
 enum SidebarTab: String, CaseIterable, Identifiable {
-    case thumbnails, outline, annotations, search
+    case thumbnails, outline, annotations, search, redact
 
     var id: String { rawValue }
 
@@ -257,6 +262,7 @@ enum SidebarTab: String, CaseIterable, Identifiable {
         case .outline: return "Bookmarks"
         case .annotations: return "Comments"
         case .search: return "Search"
+        case .redact: return "Redact"
         }
     }
 
@@ -266,6 +272,7 @@ enum SidebarTab: String, CaseIterable, Identifiable {
         case .outline: return "bookmark"
         case .annotations: return "text.bubble"
         case .search: return "magnifyingglass"
+        case .redact: return "text.magnifyingglass"
         }
     }
 }
@@ -298,7 +305,7 @@ extension EditorMode {
         case .forms:
             return [[.textField, .multilineText], [.checkbox], [.radioButton], [.comboBox], [.listBox], [.pushButton], [.dateField], [.signatureField]]
         case .protect:
-            return [[.redactArea], [.redactText]]
+            return [[.redact]]
         case .read, .pages:
             return []
         }

@@ -69,8 +69,11 @@ KPDF opens to Home, not an Open panel. PDFs open as tabs in the title bar next t
 - Export field values as JSON or CSV, import JSON, reset the form
 
 ### Redact and protect
-- Mark text or areas for redaction, or find and mark every occurrence of a phrase, email address, phone number, SSN or card number
-- Applying redactions rasterizes the affected pages at 200 dpi with the marked areas painted over, so no text, vector or image data remains underneath. OCR then restores a text layer for the unredacted parts.
+- Redact Text & Images: drag across text to select it, or drag a box over images and other content. Each mark carries a fill color and optional overlay text (a FOIA redaction code such as "(b)(6)" or your own words) with its font, size, color and alignment
+- Redact Pages: whole pages in a range, or only the odd or even ones, with a fill color
+- Find Text & Redact: a sidebar that finds words (match case, whole words) or patterns (email addresses, phone, credit card and Social Security numbers, dates, web and IP addresses, numbers), lists each result with its context to check or uncheck, and keeps a search history
+- Apply: affected pages are rasterized at 200 dpi with the marked areas painted and labeled, so no text, vector or image data remains underneath. OCR then restores a text layer for the unredacted parts (this can be turned off in Settings)
+- Sanitize Document: saves a copy rebuilt from each page's visible content, without metadata, attachments, scripts, links, hidden layers, comments, form data or leftovers from earlier saves; bookmarks can be kept
 - Open password, permissions password, and print/copy restrictions (applied on save)
 
 ### Tools

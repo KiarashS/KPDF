@@ -37,7 +37,7 @@ final class InteractionOverlay: NSView {
         case .pan: addCursorRect(bounds, cursor: .openHand)
         case .ink, .rect, .line, .polyline: addCursorRect(bounds, cursor: .crosshair)
         case .click: addCursorRect(bounds, cursor: tool == .editText ? .iBeam : .pointingHand)
-        case .select, .textMarkup: break
+        case .select, .textMarkup, .textOrArea: break
         }
     }
 
@@ -117,7 +117,7 @@ final class InteractionOverlay: NSView {
             let rect = NSRect(x: min(a.x, b.x), y: min(a.y, b.y), width: abs(a.x - b.x), height: abs(a.y - b.y))
             let path: NSBezierPath = controller.tool == .oval ? NSBezierPath(ovalIn: rect) : NSBezierPath(rect: rect)
             path.lineWidth = 1.5
-            let tint: NSColor = controller.tool == .redactArea ? .systemRed : .controlAccentColor
+            let tint: NSColor = controller.tool == .redactArea || controller.tool == .redact ? .systemRed : .controlAccentColor
             tint.withAlphaComponent(0.12).setFill()
             path.fill()
             tint.setStroke()

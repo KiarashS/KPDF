@@ -317,6 +317,11 @@ struct EditorCommands: Commands {
                 Button("Split Document…") { controller?.sheet = .split }
                 Divider()
                 Button("Password & Permissions…") { controller?.sheet = .security }
+                Button("Find Text & Redact…") {
+                    controller?.mode = .protect
+                    controller?.beginFindAndRedact()
+                }
+                Button("Sanitize Document…") { controller?.sheet = .sanitize }
                 Button("Flatten Annotations") { controller.map { $0.flatten(pages: PageRange.all($0.pageCount)) } }
             }
             .disabled(controller == nil)

@@ -162,6 +162,13 @@ final class EditorPDFView: PDFView {
         }
     }
 
+    /// Whether a character of page text is under `point` (view coordinates).
+    func isOverText(_ point: NSPoint) -> Bool {
+        guard let page = page(for: point, nearest: false) else { return false }
+        let index = page.characterIndex(at: convert(point, to: page))
+        return index >= 0 && index != NSNotFound
+    }
+
     override func rightMouseDown(with event: NSEvent) {
         if captureArea(startingWith: event) { return }
         super.rightMouseDown(with: event)
@@ -188,6 +195,8 @@ final class EditorPDFView: PDFView {
             return true
         case .ink, .rect, .line, .click, .polyline:
             return page(for: point, nearest: false) != nil
+        case .textOrArea:
+            return page(for: point, nearest: false) != nil && !isOverText(point)
         }
     }
 
@@ -264,7 +273,7 @@ final class EditorPDFView: PDFView {
             }
         case .ink:
             drag = .inking(page: page, strokes: [[point]])
-        case .rect:
+        case .rect, .textOrArea:
             drag = .rect(page: page, start: point, current: point)
         case .line:
             let start = isMeasuring ? measurePoint(point, from: nil, on: page) : point
@@ -297,6 +306,11 @@ final class EditorPDFView: PDFView {
 
     /// Updates the rubber-band segment while placing polygon points.
     func handleMouseMoved(_ event: NSEvent) {
+        if controller?.tool.interaction == .textOrArea, drag == nil {
+            let point = convert(event.locationInWindow, from: nil)
+            (isOverText(point) ? NSCursor.iBeam : NSCursor.crosshair).set()
+            return
+        }
         guard case .polyline(let page, let points, _) = drag else { return }
         var hover = convert(convert(event.locationInWindow, from: nil), to: page)
         if event.modifierFlags.contains(.shift), let last = points.last { hover = snapped(hover, from: last) }
@@ -450,7 +464,7 @@ final class EditorPDFView: PDFView {
             }
         case .leftMouseUp:
             let point = convert(event.locationInWindow, from: nil)
-            if bounds.contains(point), controller.tool.interaction == .textMarkup {
+            if bounds.contains(point), controller.tool.interaction == .textMarkup || controller.tool.interaction == .textOrArea {
                 DispatchQueue.main.async { [weak controller] in
                     MainActor.assumeIsolated { controller?.applyMarkupToSelection() }
                 }
