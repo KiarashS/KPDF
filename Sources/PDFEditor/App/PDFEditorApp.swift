@@ -33,7 +33,14 @@ struct KPDFApp: App {
             SettingsView()
         }
 
-        MenuBarExtra("KPDF", systemImage: "doc.richtext.fill", isInserted: $showsMenuBarExtra) {
+        // Read-only on purpose: SwiftUI writes this binding back on every scene
+        // update, and writing a setting re-renders every view that reads
+        // settings, which updates the scenes again: an endless loop that froze
+        // the app at launch. The setting changes only in Settings.
+        MenuBarExtra("KPDF", systemImage: "doc.richtext.fill", isInserted: Binding(
+            get: { showsMenuBarExtra },
+            set: { _ in }
+        )) {
             MenuBarContent()
         }
     }

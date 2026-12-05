@@ -41,13 +41,12 @@ quit_app() {
 open -a "$APP" "$PWD/docs/sample.pdf"
 sleep 4
 capture editor
-# Where the main thread is, in case the window stopped updating.
-sample KPDF 3 -file "$OUT/editor-sample.txt" >/dev/null 2>&1 || true
+# An idle app uses almost no CPU; a busy main thread means an update loop.
+# CI fails the build when this is high, and the sample shows where it spins.
+sleep 2
+ps -o %cpu= -p "$(pgrep -x KPDF | head -1)" | tr -d ' ' > "$OUT/cpu.txt"
+sample KPDF 2 -file "$OUT/editor-sample.txt" >/dev/null 2>&1 || true
 quit_app
 open -n "$APP"
 capture home
 quit_app
-
-# A plain PDFView showing the same file, for comparison with KPDF's canvas.
-swiftc -O scripts/pdfview-probe.swift -o "$(dirname "$FINDER")/probe" && \
-  "$(dirname "$FINDER")/probe" "$PWD/docs/sample.pdf" "$OUT/probe.png" || echo "probe failed"

@@ -11,7 +11,6 @@
 <p align="center">
   <a href="https://github.com/KiarashS/KPDF/actions/workflows/ci.yml"><img src="https://github.com/KiarashS/KPDF/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://github.com/KiarashS/KPDF/releases/latest"><img src="https://img.shields.io/github/v/release/KiarashS/KPDF?label=release" alt="Latest release"></a>
-  <a href="https://github.com/KiarashS/KPDF/actions/workflows/ci.yml"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fgithub.com%2FKiarashS%2FKPDF%2Freleases%2Flatest%2Fdownload%2Ftests.json" alt="Tests"></a>
   <img src="https://img.shields.io/badge/macOS-15%2B-black?logo=apple" alt="macOS 15 or later">
   <img src="https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white" alt="Swift 6">
 </p>
@@ -22,7 +21,7 @@ The feature set follows UPDF: reading, annotating, editing text, organizing page
 
 Requires macOS 15 Sequoia or later; the Liquid Glass interface appears on macOS 26 Tahoe. Building needs Xcode 16 or later, and Xcode 26 for Liquid Glass.
 
-The screenshots and the test badge come from the latest CI build: after the tests pass, CI launches the app on GitHub's macOS runner, opens [`docs/sample.pdf`](docs/sample.pdf) and attaches the screenshots to the release.
+The screenshots come from the latest CI build: after the tests pass, CI launches the app on GitHub's macOS runner, opens [`docs/sample.pdf`](docs/sample.pdf) and attaches the screenshots to the release.
 
 <details>
 <summary>Home screen</summary>
@@ -145,7 +144,7 @@ PDFKit reads file attachment annotations but cannot write the files inside them,
 
 ## Tests
 
-`swift test` runs the XCTest suite for `PDFEditorCore`, the part of KPDF with no UI. CI runs it on every push on a `macos-26` runner with Xcode 26; the badge above shows the count from the latest release, and each release's notes list the suites.
+`swift test` runs the XCTest suite for `PDFEditorCore`, the part of KPDF with no UI. CI runs it on every push on a `macos-26` runner with Xcode 26; the CI badge above turns red when a test fails, and each release's notes give the count and list the suites.
 
 | Suite | Tests | Covers |
 | --- | ---: | --- |

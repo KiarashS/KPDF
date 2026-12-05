@@ -75,6 +75,16 @@ jobs:
           cp build/screenshots/editor.png build/release-assets/screenshot-editor.png
           cp build/screenshots/home.png build/release-assets/screenshot-home.png
 
+      - name: App stays idle after opening a document
+        run: |
+          CPU="$(cat build/screenshots/cpu.txt 2>/dev/null || echo unknown)"
+          echo "KPDF CPU after opening docs/sample.pdf: $CPU%"
+          if [ "$CPU" = "unknown" ]; then exit 0; fi
+          if awk "BEGIN { exit !($CPU > 50) }"; then
+            echo "::error::KPDF kept the CPU busy ($CPU%) after opening a document; see editor-sample.txt in the screenshots artifact."
+            exit 1
+          fi
+
       - uses: actions/upload-artifact@v4
         with:
           name: KPDF-${{ env.VERSION }}
