@@ -318,7 +318,6 @@ struct ProgressHUD: View {
                     .font(.callout)
             }
             .onGlassLabels()
-            .tint(Brand.isTinted ? Color.white : nil)
             .padding(24)
             .glassSurface(RoundedRectangle(cornerRadius: 18, style: .continuous))
         }

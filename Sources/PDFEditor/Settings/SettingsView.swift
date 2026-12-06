@@ -95,7 +95,7 @@ struct GeneralSettings: View {
                     ForEach(GlassStyle.allCases) { Text($0.title).tag($0) }
                 } label: {
                     SettingLabel(title: "Glass", systemImage: "circle.dotted.circle", color: .cyan,
-                                 detail: "Tinted glass has white labels; Clear shows the page through toolbars and buttons.")
+                                 detail: "Tinted is a white frost; Clear shows the page through toolbars and buttons.")
                 }
                 .pickerStyle(.segmented)
                 LabeledContent {

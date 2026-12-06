@@ -14,9 +14,14 @@ enum Brand {
     static var isTinted: Bool { glass == .tinted }
     /// The color of tinted glass: a milky white frost over whatever is behind it.
     static var glassTint: Color { .white.opacity(0.4) }
-    /// Text and icons on glass: white on tinted glass, the usual label color otherwise.
-    static var onGlass: Color { isTinted ? .white : .primary }
-    static var onGlassSecondary: Color { isTinted ? .white.opacity(0.72) : .secondary }
+    /// Text and icons on glass. On white tinted glass: near-black in light
+    /// mode (white labels vanish over white glass on a white page) and white
+    /// in dark mode, where the glass is a gray frost. The usual label color otherwise.
+    static var onGlass: Color { isTinted ? tintedInk : .primary }
+    static var onGlassSecondary: Color { isTinted ? tintedInk.opacity(0.65) : .secondary }
+    private static let tintedInk = Color(nsColor: NSColor(name: nil) { appearance in
+        appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? .white : NSColor(calibratedWhite: 0.12, alpha: 1)
+    })
     /// A selected button on glass: a white pill with an accent label on tinted
     /// glass, an accent pill with a white label otherwise.
     static var selectedFillColor: Color { isTinted ? .white : accent }
@@ -52,8 +57,8 @@ private func makeGlass(tint: Color?, interactive: Bool, subtle: Bool = false) ->
 // MARK: Floating bars
 
 /// Floating bars over the pages. Tinted glass (the default) is white-frosted
-/// glass with white labels under a dark halo that keeps them readable over
-/// white pages. Clear glass
+/// glass; its labels are dark with a white halo in light mode and white with a
+/// dark halo in dark mode. Clear glass
 /// has nothing behind the labels, which glow in the opposite color so they
 /// read over white pages and dark images alike. A tint fills the bar, e.g.
 /// for an active button.
@@ -78,8 +83,25 @@ private struct FloatingBarModifier<S: Shape>: ViewModifier {
     }
 
     private var glow: Color {
-        if Brand.isTinted { return .black.opacity(tint == nil ? 0.5 : 0.12) }
+        if Brand.isTinted {
+            guard tint == nil else { return .black.opacity(0.12) }
+            return scheme == .dark ? .black.opacity(0.5) : .white
+        }
         return tint == nil ? (scheme == .dark ? .black : .white) : .black.opacity(0.5)
+    }
+}
+
+private struct OnGlassLabels: ViewModifier {
+    @Environment(\.colorScheme) private var scheme
+
+    func body(content: Content) -> some View {
+        if Brand.isTinted {
+            content
+                .foregroundStyle(Brand.onGlass)
+                .labelGlow(scheme == .dark ? .black.opacity(0.5) : .white)
+        } else {
+            content
+        }
     }
 }
 
@@ -122,15 +144,10 @@ extension View {
             .shadow(color: color.opacity(0.45), radius: 6)
     }
 
-    /// White labels with a dark halo on tinted glass; nothing otherwise.
+    /// The label color and halo of tinted glass; nothing otherwise.
     /// For text and icons drawn on a `glassSurface`.
-    @ViewBuilder
     func onGlassLabels() -> some View {
-        if Brand.isTinted {
-            foregroundStyle(Color.white).labelGlow(.black.opacity(0.5))
-        } else {
-            self
-        }
+        modifier(OnGlassLabels())
     }
 
     /// Liquid Glass on macOS 26; a translucent material with a hairline edge before that.
