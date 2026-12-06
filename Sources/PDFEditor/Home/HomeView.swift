@@ -120,13 +120,16 @@ struct HomeView: View {
             } label: {
                 Label("New PDF", systemImage: "doc.badge.plus")
                     .font(.system(size: 15, weight: .semibold))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
             }
+            .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
-            .glassButtonStyle()
-            .controlSize(.large)
+            .tint(Brand.onGlass)
+            .foregroundStyle(Brand.onGlass)
             .fixedSize()
+            .padding(.horizontal, 16)
+            .padding(.vertical, 9)
+            // Menus ignore glass button styles, so the glass is drawn around it.
+            .glassSurface(Capsule(), interactive: true)
 
             UpdateBadge()
 
