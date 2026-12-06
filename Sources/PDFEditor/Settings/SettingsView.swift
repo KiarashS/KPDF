@@ -65,7 +65,7 @@ struct SettingLabel: View {
 
 struct GeneralSettings: View {
     @AppStorage(PrefKey.appearance) private var appearance = AppAppearance.auto
-    @AppStorage(PrefKey.glassStyle) private var glassStyle = GlassStyle.clear
+    @AppStorage(PrefKey.glassStyle) private var glassStyle = GlassStyle.tinted
     @AppStorage(PrefKey.interfaceSize) private var interfaceSize = InterfaceSize.medium.rawValue
     @AppStorage(PrefKey.menuBarExtra) private var menuBarExtra = false
     @AppStorage(PrefKey.quitWhenLastWindowCloses) private var quitWhenLastWindowCloses = false
@@ -95,7 +95,7 @@ struct GeneralSettings: View {
                     ForEach(GlassStyle.allCases) { Text($0.title).tag($0) }
                 } label: {
                     SettingLabel(title: "Glass", systemImage: "circle.dotted.circle", color: .cyan,
-                                 detail: "Clear glass shows the page through toolbars and buttons.")
+                                 detail: "Tinted glass has white labels; Clear shows the page through toolbars and buttons.")
                 }
                 .pickerStyle(.segmented)
                 LabeledContent {

@@ -9,8 +9,22 @@ enum Brand {
         AppAppearance(rawValue: UserDefaults.standard.string(forKey: PrefKey.appearance) ?? "") ?? .auto
     }
     static var glass: GlassStyle {
-        GlassStyle(rawValue: UserDefaults.standard.string(forKey: PrefKey.glassStyle) ?? "") ?? .clear
+        GlassStyle(rawValue: UserDefaults.standard.string(forKey: PrefKey.glassStyle) ?? "") ?? .tinted
     }
+    static var isTinted: Bool { glass == .tinted }
+    /// The color of tinted glass: the accent, strong enough that white labels
+    /// read over a white page, light enough that the page still shows through.
+    static var glassTint: Color { accent.opacity(0.62) }
+    /// Text and icons on glass: white on tinted glass, the usual label color otherwise.
+    static var onGlass: Color { isTinted ? .white : .primary }
+    static var onGlassSecondary: Color { isTinted ? .white.opacity(0.72) : .secondary }
+    /// A selected button on glass: a white pill with an accent label on tinted
+    /// glass, an accent pill with a white label otherwise.
+    static var selectedFillColor: Color { isTinted ? .white : accent }
+    static var selectedFill: AnyShapeStyle {
+        isTinted ? AnyShapeStyle(Color.white.opacity(0.94)) : AnyShapeStyle(accent.gradient)
+    }
+    static var selectedLabel: Color { isTinted ? accent : .white }
     static var accent: Color { theme.accent }
     static var accentSoft: Color { theme.accent.opacity(0.16) }
     static var canvas: Color { Color(nsColor: theme.canvas) }
@@ -23,12 +37,12 @@ enum Brand {
 
 #if compiler(>=6.2)
 @available(macOS 26.0, *)
-private func makeGlass(tint: Color?, interactive: Bool) -> Glass {
+private func makeGlass(tint: Color?, interactive: Bool, subtle: Bool = false) -> Glass {
     var glass: Glass
     switch Brand.glass {
     case .clear: glass = .clear
     case .regular: glass = .regular
-    case .tinted: glass = Glass.regular.tint(Brand.accent.opacity(0.22))
+    case .tinted: glass = Glass.regular.tint(subtle ? Brand.accent.opacity(0.18) : Brand.glassTint)
     }
     if let tint { glass = glass.tint(tint) }
     if interactive { glass = glass.interactive() }
@@ -38,11 +52,11 @@ private func makeGlass(tint: Color?, interactive: Bool) -> Glass {
 
 // MARK: Floating bars
 
-/// Floating bars over the pages, styled like the controls in Apple's Portal:
-/// clear Liquid Glass with nothing behind the labels, which glow in the
-/// opposite color (dark labels with a white glow in light mode, white labels
-/// with a dark glow in dark mode) so they read over white pages and dark
-/// images alike. A tint fills the bar, e.g. the accent for an active button.
+/// Floating bars over the pages. Tinted glass (the default) is frosted glass
+/// in the accent color with white labels under a faint dark halo. Clear glass
+/// has nothing behind the labels, which glow in the opposite color so they
+/// read over white pages and dark images alike. A tint fills the bar, e.g.
+/// for an active button.
 private struct FloatingBarModifier<S: Shape>: ViewModifier {
     let shape: S
     var tint: Color?
@@ -50,7 +64,8 @@ private struct FloatingBarModifier<S: Shape>: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .labelGlow(tint == nil ? (scheme == .dark ? .black : .white) : .black.opacity(0.5))
+            .foregroundStyle(Brand.onGlass)
+            .labelGlow(glow)
             // The labels and anything they open keep the window's appearance…
             .environment(\.colorScheme, scheme)
             .background {
@@ -61,6 +76,11 @@ private struct FloatingBarModifier<S: Shape>: ViewModifier {
             // macOS darkens it to near black.
             .environment(\.colorScheme, Brand.glass == .clear ? .light : scheme)
     }
+
+    private var glow: Color {
+        if Brand.isTinted { return .black.opacity(tint == nil ? 0.32 : 0.12) }
+        return tint == nil ? (scheme == .dark ? .black : .white) : .black.opacity(0.5)
+    }
 }
 
 private struct BarGlass<S: Shape>: ViewModifier {
@@ -69,7 +89,7 @@ private struct BarGlass<S: Shape>: ViewModifier {
     func body(content: Content) -> some View {
         #if compiler(>=6.2)
         if #available(macOS 26.0, *) {
-            content.glassEffect(Brand.glass == .clear ? Glass.clear.interactive() : Glass.regular.interactive(), in: shape)
+            content.glassEffect(makeGlass(tint: nil, interactive: true), in: shape)
         } else {
             fallback(content)
         }
@@ -81,13 +101,14 @@ private struct BarGlass<S: Shape>: ViewModifier {
     private func fallback(_ content: Content) -> some View {
         content
             .background { shape.fill(Brand.glass == .clear ? Material.ultraThinMaterial : Material.regularMaterial) }
+            .background { if Brand.isTinted { shape.fill(Brand.glassTint) } }
             .overlay { shape.stroke(Color.white.opacity(0.3), lineWidth: 0.6) }
             .shadow(color: .black.opacity(0.14), radius: 10, y: 4)
     }
 }
 
 extension View {
-    /// A floating bar over the pages: clear glass with glowing labels.
+    /// A floating bar over the pages: glass with white or glowing labels.
     func floatingBar<S: Shape>(_ shape: S, tint: Color? = nil) -> some View {
         modifier(FloatingBarModifier(shape: shape, tint: tint))
     }
@@ -101,21 +122,34 @@ extension View {
             .shadow(color: color.opacity(0.45), radius: 6)
     }
 
-    /// Liquid Glass on macOS 26; a translucent material with a hairline edge before that.
+    /// White labels with a faint dark halo on tinted glass; nothing otherwise.
+    /// For text and icons drawn on a `glassSurface`.
     @ViewBuilder
-    func glassSurface<S: Shape>(_ shape: S, tint: Color? = nil, interactive: Bool = false) -> some View {
+    func onGlassLabels() -> some View {
+        if Brand.isTinted {
+            foregroundStyle(Color.white).labelGlow(.black.opacity(0.3))
+        } else {
+            self
+        }
+    }
+
+    /// Liquid Glass on macOS 26; a translucent material with a hairline edge before that.
+    /// `subtle` keeps the tint faint, for large panels with ordinary content.
+    @ViewBuilder
+    func glassSurface<S: Shape>(_ shape: S, tint: Color? = nil, interactive: Bool = false,
+                                subtle: Bool = false) -> some View {
         #if compiler(>=6.2)
         if #available(macOS 26.0, *) {
-            self.glassEffect(makeGlass(tint: tint, interactive: interactive), in: shape)
+            self.glassEffect(makeGlass(tint: tint, interactive: interactive, subtle: subtle), in: shape)
         } else {
-            materialSurface(shape, tint: tint)
+            materialSurface(shape, tint: tint, subtle: subtle)
         }
         #else
-        materialSurface(shape, tint: tint)
+        materialSurface(shape, tint: tint, subtle: subtle)
         #endif
     }
 
-    private func materialSurface<S: Shape>(_ shape: S, tint: Color?) -> some View {
+    private func materialSurface<S: Shape>(_ shape: S, tint: Color?, subtle: Bool) -> some View {
         self
             .background {
                 ZStack {
@@ -124,7 +158,7 @@ extension View {
                     case .regular: shape.fill(.regularMaterial)
                     case .tinted:
                         shape.fill(.regularMaterial)
-                        shape.fill(Brand.accent.opacity(0.1))
+                        shape.fill(subtle ? Brand.accent.opacity(0.1) : Brand.glassTint)
                     }
                     if let tint { shape.fill(tint.opacity(0.22)) }
                 }
@@ -140,6 +174,9 @@ extension View {
         if #available(macOS 26.0, *) {
             if prominent {
                 self.buttonStyle(.glassProminent)
+            } else if Brand.isTinted {
+                // Tinted glass with white labels, like the toolbars.
+                self.buttonStyle(.glassProminent).tint(Brand.glassTint)
             } else {
                 self.buttonStyle(.glass)
             }
@@ -231,7 +268,7 @@ struct ToolTile: View {
     }
 }
 
-/// A capsule button inside a glass bar; selected buttons get the accent tint.
+/// A capsule button inside a glass bar; selected buttons get a filled pill.
 struct CapsuleBarButton: View {
     let title: String?
     let systemImage: String
@@ -253,10 +290,10 @@ struct CapsuleBarButton: View {
             }
             .padding(.horizontal, title == nil ? 9 : 12)
             .padding(.vertical, 7)
-            .foregroundStyle(isSelected ? Color.white : Color.primary)
+            .foregroundStyle(isSelected ? Brand.selectedLabel : Brand.onGlass)
             .background {
                 if isSelected {
-                    Capsule().fill(Brand.accent.gradient)
+                    Capsule().fill(Brand.selectedFill)
                 }
             }
             .contentShape(Capsule())

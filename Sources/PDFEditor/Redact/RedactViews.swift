@@ -129,6 +129,7 @@ struct RedactToolbarActions: View {
             action("Redact Pages", "rectangle.portrait.slash", selected: showsPages) { showsPages.toggle() }
                 .popover(isPresented: $showsPages, arrowEdge: .bottom) {
                     RedactPagesPanel(controller: controller) { showsPages = false }
+                        .foregroundStyle(Color.primary)
                 }
             action("Find Text & Redact", "text.magnifyingglass", selected: controller.sidebarVisible && controller.sidebarTab == .redact) {
                 controller.beginFindAndRedact()
@@ -158,10 +159,10 @@ struct RedactToolbarActions: View {
             }
             .padding(.horizontal, showsTitles ? 10 : 0)
             .frame(minWidth: 34, minHeight: 32)
-            .foregroundStyle(selected ? Color.white : Color.primary)
+            .foregroundStyle(selected ? Brand.selectedLabel : Brand.onGlass)
             .background {
                 RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .fill(selected ? AnyShapeStyle(Brand.accent.gradient) : AnyShapeStyle(Color.clear))
+                    .fill(selected ? Brand.selectedFill : AnyShapeStyle(Color.clear))
             }
             .contentShape(Rectangle())
         }

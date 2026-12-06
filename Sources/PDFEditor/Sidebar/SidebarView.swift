@@ -46,10 +46,10 @@ struct IconRail: View {
             Image(systemName: systemImage)
                 .font(.system(size: 16, weight: .medium))
                 .frame(width: 36, height: 36)
-                .foregroundStyle(selected ? Color.white : Color.primary.opacity(0.8))
+                .foregroundStyle(selected ? Brand.selectedLabel : Brand.onGlass.opacity(Brand.isTinted ? 1 : 0.8))
                 .background {
                     if selected {
-                        RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Brand.accent.gradient)
+                        RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Brand.selectedFill)
                     }
                 }
                 .contentShape(Rectangle())

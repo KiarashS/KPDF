@@ -9,7 +9,7 @@ struct WorkspaceView: View {
     @State private var workspace = Workspace.shared
     @Environment(\.openWindow) private var openWindow
     @AppStorage(PrefKey.appearance) private var appearance = AppAppearance.auto
-    @AppStorage(PrefKey.glassStyle) private var glassStyle = GlassStyle.clear
+    @AppStorage(PrefKey.glassStyle) private var glassStyle = GlassStyle.tinted
     @AppStorage(PrefKey.interfaceSize) private var interfaceSize = InterfaceSize.medium.rawValue
 
     var body: some View {
@@ -69,14 +69,15 @@ struct TabStrip: View {
             } label: {
                 Image(systemName: workspace.isShowingHome ? "house.fill" : "house")
                     .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(workspace.isShowingHome ? Brand.accent : Color.primary)
+                    .foregroundStyle(workspace.isShowingHome ? Brand.accent : Brand.onGlass)
                     .frame(width: 34, height: 28)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .background {
                 if workspace.isShowingHome {
-                    RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Brand.accentSoft)
+                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        .fill(Brand.isTinted ? AnyShapeStyle(Color.white.opacity(0.94)) : AnyShapeStyle(Brand.accentSoft))
                 }
             }
             .help("Home (⇧⌘H)")
@@ -111,6 +112,7 @@ struct TabStrip: View {
         }
         .padding(.trailing, 12)
         .frame(height: 40)
+        .foregroundStyle(Brand.onGlass)
         .background {
             // Dragging the empty strip moves the window; double-clicking zooms it.
             Color.clear
@@ -131,16 +133,19 @@ struct DocumentTab: View {
     let isSelected: Bool
     @State private var hovering = false
 
+    /// The close button's color: the accent on the white selected tab.
+    private var ink: Color { isSelected && Brand.isTinted ? Brand.accent : Brand.onGlass }
+
     var body: some View {
         HStack(spacing: 7) {
             Image(systemName: document.isLocked ? "lock.doc" : "doc.richtext")
                 .font(.system(size: 12))
-                .foregroundStyle(isSelected ? Brand.accent : Color.secondary)
+                .foregroundStyle(isSelected ? Brand.accent : Brand.onGlassSecondary)
             Text(document.tabTitle)
                 .font(.system(size: 12.5, weight: isSelected ? .medium : .regular))
                 .lineLimit(1)
                 .truncationMode(.middle)
-                .foregroundStyle(isSelected ? Color.primary : Color.secondary)
+                .foregroundStyle(isSelected ? (Brand.isTinted ? Brand.accent : Color.primary) : Brand.onGlassSecondary)
             Spacer(minLength: 0)
             ZStack {
                 if hovering || (isSelected && !document.isEdited) {
@@ -150,12 +155,13 @@ struct DocumentTab: View {
                         Image(systemName: "xmark")
                             .font(.system(size: 9, weight: .bold))
                             .frame(width: 16, height: 16)
-                            .background(Circle().fill(Color.primary.opacity(hovering ? 0.1 : 0)))
+                            .foregroundStyle(ink)
+                            .background(Circle().fill(ink.opacity(hovering ? 0.12 : 0)))
                     }
                     .buttonStyle(.plain)
                     .help("Close Tab (⌘W)")
                 } else if document.isEdited {
-                    Circle().fill(Color.secondary).frame(width: 7, height: 7)
+                    Circle().fill(isSelected ? ink.opacity(0.6) : Brand.onGlassSecondary).frame(width: 7, height: 7)
                         .help("Unsaved changes")
                 }
             }
@@ -166,9 +172,14 @@ struct DocumentTab: View {
         .frame(width: 210, height: 30)
         .background {
             if isSelected {
-                Color.clear.glassSurface(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                if Brand.isTinted {
+                    // A white tab on the tinted strip, like a selected toolbar button.
+                    RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.white.opacity(0.94))
+                } else {
+                    Color.clear.glassSurface(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                }
             } else if hovering {
-                RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.primary.opacity(0.06))
+                RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Brand.onGlass.opacity(Brand.isTinted ? 0.14 : 0.06))
             }
         }
         .contentShape(RoundedRectangle(cornerRadius: 9))

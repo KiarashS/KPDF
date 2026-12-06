@@ -8,6 +8,8 @@ enum PrefKey {
     // General
     static let appearance = "general.appearance"
     static let glassStyle = "general.glassStyle"
+    /// Set once the glass style has been moved to Tinted, the new default.
+    static let tintedGlassAdopted = "general.tintedGlassAdopted"
     static let interfaceSize = "general.interfaceSize"
     static let menuBarExtra = "general.menuBarExtra"
     static let quitWhenLastWindowCloses = "general.quitWhenLastWindowCloses"
@@ -239,9 +241,14 @@ enum Preferences {
     static var store: UserDefaults { .standard }
 
     static func registerDefaults() {
+        // Tinted glass became the default; earlier versions saved Clear.
+        if !store.bool(forKey: PrefKey.tintedGlassAdopted) {
+            store.removeObject(forKey: PrefKey.glassStyle)
+            store.set(true, forKey: PrefKey.tintedGlassAdopted)
+        }
         store.register(defaults: [
             PrefKey.appearance: AppAppearance.auto.rawValue,
-            PrefKey.glassStyle: GlassStyle.clear.rawValue,
+            PrefKey.glassStyle: GlassStyle.tinted.rawValue,
             PrefKey.interfaceSize: InterfaceSize.medium.rawValue,
             PrefKey.menuBarExtra: false,
             PrefKey.quitWhenLastWindowCloses: false,
@@ -297,7 +304,7 @@ enum Preferences {
 
     // General
     static var appearance: AppAppearance { AppAppearance(rawValue: store.string(forKey: PrefKey.appearance) ?? "") ?? .auto }
-    static var glassStyle: GlassStyle { GlassStyle(rawValue: store.string(forKey: PrefKey.glassStyle) ?? "") ?? .clear }
+    static var glassStyle: GlassStyle { GlassStyle(rawValue: store.string(forKey: PrefKey.glassStyle) ?? "") ?? .tinted }
     static var quitWhenLastWindowCloses: Bool { store.bool(forKey: PrefKey.quitWhenLastWindowCloses) }
     static var showHomeAfterLastTab: Bool { store.bool(forKey: PrefKey.showHomeAfterLastTab) }
     static var restoreSession: Bool { store.bool(forKey: PrefKey.restoreSession) }
@@ -375,7 +382,7 @@ enum Preferences {
 
     /// Restores every setting to its default.
     static func reset() {
-        let keep: Set<String> = [PrefKey.sessionFiles, PrefKey.lastUpdateCheck]
+        let keep: Set<String> = [PrefKey.sessionFiles, PrefKey.lastUpdateCheck, PrefKey.tintedGlassAdopted]
         for key in store.dictionaryRepresentation().keys where key.contains(".") && !keep.contains(key) {
             if key.hasPrefix("general.") || key.hasPrefix("view.") || key.hasPrefix("documents.") || key.hasPrefix("comment.")
                 || key.hasPrefix("measure.") || key.hasPrefix("plugins.") || key == PrefKey.authorName {

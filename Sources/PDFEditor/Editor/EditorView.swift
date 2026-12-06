@@ -124,13 +124,13 @@ struct FloatingTopBar: View {
                 }
             }
             .font(.system(size: 13))
-            .foregroundStyle(controller.showsToolsPanel ? Color.white : Color.primary)
+            .foregroundStyle(controller.showsToolsPanel ? Brand.selectedLabel : Brand.onGlass)
             .padding(.horizontal, isCompact ? 11 : 14)
             .padding(.vertical, 9)
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .floatingBar(Capsule(), tint: controller.showsToolsPanel ? Brand.accent : nil)
+        .floatingBar(Capsule(), tint: controller.showsToolsPanel ? Brand.selectedFillColor : nil)
         .popover(isPresented: $controller.showsToolsPanel, arrowEdge: .bottom) {
             ToolsPanel(controller: controller)
         }
@@ -240,7 +240,7 @@ struct FloatingStatusBar: View {
             }
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
-            .tint(.primary)
+            .tint(Brand.onGlass)
             .fixedSize()
             if !compact {
                 CapsuleBarButton(title: nil, systemImage: "plus.magnifyingglass") { controller.zoomIn() }
@@ -267,7 +267,7 @@ struct FloatingStatusBar: View {
             }
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
-            .tint(.primary)
+            .tint(Brand.onGlass)
             .fixedSize()
             .help("Page layout and reading theme")
 
@@ -317,6 +317,8 @@ struct ProgressHUD: View {
                 Text(progress.title)
                     .font(.callout)
             }
+            .onGlassLabels()
+            .tint(Brand.isTinted ? Color.white : nil)
             .padding(24)
             .glassSurface(RoundedRectangle(cornerRadius: 18, style: .continuous))
         }

@@ -55,6 +55,7 @@ struct ModeToolbar: View {
                     set: { if !$0 { propertiesGroup = nil } }
                 ), arrowEdge: .bottom) {
                     ToolPropertiesView(controller: controller)
+                        .foregroundStyle(Color.primary)
                 }
             }
             if controller.mode == .forms {
@@ -101,6 +102,7 @@ struct ModeToolbar: View {
             .buttonStyle(.plain)
             .popover(isPresented: $showsOptions, arrowEdge: .bottom) {
                 FormMorePanel(controller: controller)
+                    .foregroundStyle(Color.primary)
             }
         }
     }
@@ -115,11 +117,12 @@ struct ModeToolbar: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .foregroundStyle(showsOptions ? Color.white : Color.primary)
-            .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(showsOptions ? Brand.accent : Color.clear))
+            .foregroundStyle(showsOptions ? Brand.selectedLabel : Brand.onGlass)
+            .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(showsOptions ? Brand.selectedFill : AnyShapeStyle(Color.clear)))
             .help("Properties and actions")
             .popover(isPresented: $showsOptions, arrowEdge: .bottom) {
                 ToolOptionsPanel(controller: controller)
+                    .foregroundStyle(Color.primary)
             }
     }
 
@@ -136,10 +139,10 @@ struct ModeToolbar: View {
                 Image(systemName: controller.tool == .hand ? "hand.raised.fill" : "cursorarrow")
                     .font(.system(size: 14, weight: .semibold))
                     .frame(width: 34, height: 32)
-                    .foregroundStyle(isPointer ? Color.white : Color.primary)
+                    .foregroundStyle(isPointer ? Brand.selectedLabel : Brand.onGlass)
                     .background {
                         if isPointer {
-                            RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Brand.accent.gradient)
+                            RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Brand.selectedFill)
                         }
                     }
                     .contentShape(Rectangle())
@@ -152,10 +155,10 @@ struct ModeToolbar: View {
                 Image(systemName: showsSelectPanel ? "chevron.up" : "chevron.down")
                     .font(.system(size: 9, weight: .bold))
                     .frame(width: 16, height: 32)
-                    .foregroundStyle(showsSelectPanel ? Color.white : Color.primary)
+                    .foregroundStyle(showsSelectPanel ? Brand.selectedLabel : Brand.onGlass)
                     .background {
                         if showsSelectPanel {
-                            RoundedRectangle(cornerRadius: 5, style: .continuous).fill(Brand.accent)
+                            RoundedRectangle(cornerRadius: 5, style: .continuous).fill(Brand.selectedFill)
                         }
                     }
                     .contentShape(Rectangle())
@@ -164,6 +167,7 @@ struct ModeToolbar: View {
             .help("Selection or Hand tool")
             .popover(isPresented: $showsSelectPanel, arrowEdge: .bottom) {
                 SelectToolPanel(controller: controller) { showsSelectPanel = false }
+                    .foregroundStyle(Color.primary)
             }
         }
     }
@@ -231,7 +235,7 @@ struct ToolGroupButton: View {
             }
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
-            .tint(.primary)
+            .tint(Brand.onGlass)
             .fixedSize()
             .frame(width: 16)
             .help("More \(current.title.lowercased()) tools")
@@ -267,7 +271,7 @@ struct StickerPicker: View {
     }
 }
 
-/// A tool in the mode toolbar; selected tools are filled with the accent color.
+/// A tool in the mode toolbar; selected tools get a filled pill.
 struct ModeToolButton: View {
     let tool: Tool
     let showsTitle: Bool
@@ -295,11 +299,11 @@ struct ModeToolButton: View {
             }
             .padding(.horizontal, showsTitle ? 10 : 0)
             .frame(minWidth: 34, minHeight: 32)
-            .foregroundStyle(isSelected ? Color.white : Color.primary)
+            .foregroundStyle(isSelected ? Brand.selectedLabel : Brand.onGlass)
             .background {
                 RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .fill(isSelected ? AnyShapeStyle(Brand.accent.gradient)
-                          : AnyShapeStyle(Color.primary.opacity(hovering ? 0.07 : 0)))
+                    .fill(isSelected ? Brand.selectedFill
+                          : AnyShapeStyle(Brand.onGlass.opacity(hovering ? (Brand.isTinted ? 0.16 : 0.07) : 0)))
             }
             .contentShape(Rectangle())
         }
@@ -365,7 +369,7 @@ struct CloseModeButton: View {
                 .font(.system(size: 13, weight: .medium))
                 .padding(.horizontal, 12)
                 .frame(height: 32)
-                .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.primary.opacity(0.08)))
+                .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Brand.onGlass.opacity(Brand.isTinted ? 0.18 : 0.08)))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

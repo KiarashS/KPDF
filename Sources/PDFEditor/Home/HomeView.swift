@@ -218,7 +218,8 @@ struct HomeView: View {
             RoundedRectangle(cornerRadius: 26, style: .continuous)
                 .fill(Brand.card.opacity(0.55))
         }
-        .glassSurface(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        // A faint tint: the panel holds ordinary text and file cards.
+        .glassSurface(RoundedRectangle(cornerRadius: 26, style: .continuous), subtle: true)
     }
 
     private var emptyState: some View {
@@ -257,6 +258,7 @@ struct HomeView: View {
                 }
             }
             .padding(8)
+            .onGlassLabels()
             .glassSurface(RoundedRectangle(cornerRadius: 24, style: .continuous))
         }
     }
@@ -282,7 +284,7 @@ struct DockButton: View {
             .frame(width: 74, height: 70)
             .background {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(Color.primary.opacity(hovering ? 0.09 : 0.04))
+                    .fill(Brand.onGlass.opacity(Brand.isTinted ? (hovering ? 0.2 : 0.08) : (hovering ? 0.09 : 0.04)))
             }
             .contentShape(Rectangle())
         }
@@ -345,7 +347,7 @@ struct FileCard: View {
                     } label: {
                         Image(systemName: item.starred ? "star.fill" : "star")
                             .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(item.starred ? Color.yellow : Color.secondary)
+                            .foregroundStyle(item.starred ? Color.yellow : Brand.onGlassSecondary)
                             .padding(7)
                             .glassSurface(Circle(), interactive: true)
                     }
