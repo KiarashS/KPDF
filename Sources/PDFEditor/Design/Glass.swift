@@ -12,9 +12,8 @@ enum Brand {
         GlassStyle(rawValue: UserDefaults.standard.string(forKey: PrefKey.glassStyle) ?? "") ?? .tinted
     }
     static var isTinted: Bool { glass == .tinted }
-    /// The color of tinted glass: the accent, strong enough that white labels
-    /// read over a white page, light enough that the page still shows through.
-    static var glassTint: Color { accent.opacity(0.62) }
+    /// The color of tinted glass: a milky white frost over whatever is behind it.
+    static var glassTint: Color { .white.opacity(0.4) }
     /// Text and icons on glass: white on tinted glass, the usual label color otherwise.
     static var onGlass: Color { isTinted ? .white : .primary }
     static var onGlassSecondary: Color { isTinted ? .white.opacity(0.72) : .secondary }
@@ -42,7 +41,7 @@ private func makeGlass(tint: Color?, interactive: Bool, subtle: Bool = false) ->
     switch Brand.glass {
     case .clear: glass = .clear
     case .regular: glass = .regular
-    case .tinted: glass = Glass.regular.tint(subtle ? Brand.accent.opacity(0.18) : Brand.glassTint)
+    case .tinted: glass = Glass.regular.tint(subtle ? Color.white.opacity(0.15) : Brand.glassTint)
     }
     if let tint { glass = glass.tint(tint) }
     if interactive { glass = glass.interactive() }
@@ -52,8 +51,9 @@ private func makeGlass(tint: Color?, interactive: Bool, subtle: Bool = false) ->
 
 // MARK: Floating bars
 
-/// Floating bars over the pages. Tinted glass (the default) is frosted glass
-/// in the accent color with white labels under a faint dark halo. Clear glass
+/// Floating bars over the pages. Tinted glass (the default) is white-frosted
+/// glass with white labels under a dark halo that keeps them readable over
+/// white pages. Clear glass
 /// has nothing behind the labels, which glow in the opposite color so they
 /// read over white pages and dark images alike. A tint fills the bar, e.g.
 /// for an active button.
@@ -78,7 +78,7 @@ private struct FloatingBarModifier<S: Shape>: ViewModifier {
     }
 
     private var glow: Color {
-        if Brand.isTinted { return .black.opacity(tint == nil ? 0.32 : 0.12) }
+        if Brand.isTinted { return .black.opacity(tint == nil ? 0.5 : 0.12) }
         return tint == nil ? (scheme == .dark ? .black : .white) : .black.opacity(0.5)
     }
 }
@@ -122,12 +122,12 @@ extension View {
             .shadow(color: color.opacity(0.45), radius: 6)
     }
 
-    /// White labels with a faint dark halo on tinted glass; nothing otherwise.
+    /// White labels with a dark halo on tinted glass; nothing otherwise.
     /// For text and icons drawn on a `glassSurface`.
     @ViewBuilder
     func onGlassLabels() -> some View {
         if Brand.isTinted {
-            foregroundStyle(Color.white).labelGlow(.black.opacity(0.3))
+            foregroundStyle(Color.white).labelGlow(.black.opacity(0.5))
         } else {
             self
         }
@@ -158,7 +158,7 @@ extension View {
                     case .regular: shape.fill(.regularMaterial)
                     case .tinted:
                         shape.fill(.regularMaterial)
-                        shape.fill(subtle ? Brand.accent.opacity(0.1) : Brand.glassTint)
+                        shape.fill(subtle ? Color.white.opacity(0.1) : Brand.glassTint)
                     }
                     if let tint { shape.fill(tint.opacity(0.22)) }
                 }

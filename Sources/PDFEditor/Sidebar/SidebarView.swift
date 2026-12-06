@@ -37,6 +37,7 @@ struct IconRail: View {
         .padding(.vertical, 12)
         .frame(width: 54)
         .frame(maxHeight: .infinity)
+        .onGlassLabels()
         .background { Color.clear.glassSurface(Rectangle()).ignoresSafeArea() }
         .overlay(alignment: .trailing) { Divider() }
     }

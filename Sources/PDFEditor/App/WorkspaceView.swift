@@ -113,6 +113,7 @@ struct TabStrip: View {
         .padding(.trailing, 12)
         .frame(height: 40)
         .foregroundStyle(Brand.onGlass)
+        .onGlassLabels()
         .background {
             // Dragging the empty strip moves the window; double-clicking zooms it.
             Color.clear
